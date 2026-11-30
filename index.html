@@ -2,347 +2,412 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sentinella Unificata</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sentinella">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f4f5f7">
+<link rel="apple-touch-icon" href="icona.png">
+<link rel="icon" href="icona.png">
+<title>Sentinella</title>
 <style>
-/* VOICE work: strumento di decisione prima dell'ordine, preciso e sobrio
-   IDEA il cartellino di controllo di un banco operativo: ogni regola spuntata prima di inviare l'ordine
-   PICTURE la scala del prezzo con stop, prezzo, obiettivo e target analisti in proporzione, rischio rosso e guadagno verde
-   COLOUR fondo blu profondo #0a2540 in entrambi i temi, cielo #8fd3ff, bianco, rosa segnale #ff5c8a; semaforo verde/giallo/rosso
-   TYPE Hanken Grotesk 300 grande per i numeri, Hanken Grotesk per il testo
-   LAYOUT laptop: dati a sinistra, verdetto e scala a destra fisso; telefono: verdetto, scala, poi i dati */
-:root{color-scheme:dark;--bg:#0a2540;--panel:#0f3157;--line:#25507e;--ink:#f4f8fc;--mute:#a9c3dd;--sky:#8fd3ff;--pink:#ff5c8a;--go:#3ddc97;--wait:#ffd166;--stop:#ff5c8a;--na:#7f97b0}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
-a{color:var(--sky)}
-header{padding:20px max(4vw,16px) 0}
-h1{font-weight:700;font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0}
-.sub{color:var(--mute);margin:6px 0 0;font-size:15px}
-nav{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 0;border-bottom:1px solid var(--line)}
-nav a{padding:10px 14px;min-height:44px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
-nav a.on{color:var(--ink);border-color:var(--sky)}
-main{padding:20px max(4vw,16px) 40px;max-width:1240px}
+:root{--bg:#f4f5f7;--card:#fff;--ink:#14171c;--mute:#667085;--line:#e4e7ec;--go:#16a34a;--go-bg:#dcfce7;--wait:#d99a00;--wait-bg:#fef3c7;--stop:#dc2626;--stop-bg:#fee2e2;--na:#98a2b3;--na-bg:#f2f4f7;--acc:#1d4ed8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom));overflow-x:clip}
+a{color:var(--acc)}
+button{font:inherit;cursor:pointer}
+header{padding:calc(14px + env(safe-area-inset-top)) 16px 8px;max-width:760px;margin:0 auto}
+h1{font-size:30px;line-height:1.1;margin:0;font-weight:800;letter-spacing:-.02em}
+.sync{color:var(--mute);font-size:13px;margin-top:2px}
+main{max-width:760px;margin:0 auto;padding:0 16px 24px}
 .view{display:none}.view.on{display:block}
-.calc{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
-.res{position:sticky;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+h2{font-size:20px;margin:18px 0 10px;font-weight:700}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px}
+.count{border-radius:14px;padding:10px 12px;font-weight:700;display:flex;align-items:center;gap:8px}
+.count b{font-size:26px;line-height:1}
+.count span{font-size:13px;font-weight:600}
+.c-go{background:var(--go-bg);color:#14532d}.c-wait{background:var(--wait-bg);color:#713f12}.c-stop{background:var(--stop-bg);color:#7f1d1d}
+.seg{display:flex;background:#e9ebef;border-radius:10px;padding:3px;margin:12px 0}
+.seg button{flex:1;border:0;background:transparent;border-radius:8px;padding:8px 6px;font-size:14px;font-weight:600;color:var(--mute);min-height:36px}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{background:var(--card);border-radius:16px;padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border:0;text-align:left;width:100%;color:inherit;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.light{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
+.light i{width:18px;height:18px;border-radius:50%;display:block}
+.l-go{background:var(--go-bg)}.l-go i{background:var(--go)}
+.l-wait{background:var(--wait-bg)}.l-wait i{background:var(--wait)}
+.l-stop{background:var(--stop-bg)}.l-stop i{background:var(--stop)}
+.l-na{background:var(--na-bg)}.l-na i{background:var(--na)}
+.item h3{margin:0;font-size:17px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item p{margin:3px 0 0;color:var(--mute);font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.right{text-align:right}
+.price{font-weight:700;font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;margin-top:4px;white-space:nowrap}
+.ch-go{background:var(--go-bg);color:#14532d}.ch-wait{background:var(--wait-bg);color:#713f12}.ch-stop{background:var(--stop-bg);color:#7f1d1d}.ch-na{background:var(--na-bg);color:#344054}
+.empty{background:var(--card);border-radius:16px;padding:20px;color:var(--mute);text-align:center}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.btn{border:0;background:var(--ink);color:#fff;border-radius:12px;padding:12px 16px;font-weight:700;min-height:44px}
+.btn.ghost{background:#e9ebef;color:var(--ink)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--card);border-radius:16px;padding:12px 14px}
+.kpi small{display:block;color:var(--mute);font-size:13px}
+.kpi strong{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--go)}.neg{color:var(--stop)}
+.alloc{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#e9ebef;margin:12px 0 6px}
+.alloc span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.demo{background:#eef2ff;color:#3730a3;border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+.ladder{position:relative;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--stop-bg),#f2f4f7 40%,var(--go-bg));margin:12px 2px 4px;grid-column:1/-1}
+.ladder i{position:absolute;top:-5px;width:4px;height:18px;border-radius:2px;background:var(--ink);transform:translateX(-2px)}
+.ladder-lab{grid-column:1/-1;display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+/* dettaglio */
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto;transform:translateY(100%);transition:transform .28s ease;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+.sheet.on{transform:none}
+.sheet-top{position:sticky;top:0;background:rgba(244,245,247,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px;z-index:2;border-bottom:1px solid var(--line)}
+.sheet-top button{border:0;background:#e9ebef;border-radius:999px;padding:8px 14px;font-weight:700;min-height:40px}
+.sheet-top b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
+.sheet-body{max-width:760px;margin:0 auto;padding:0 16px}
+.hero{display:flex;align-items:center;gap:14px;margin:16px 0 6px}
+.hero .light{width:64px;height:64px}.hero .light i{width:26px;height:26px}
+.hero h2{margin:0;font-size:24px}
+.hero .price{font-size:22px}
+.box{background:var(--card);border-radius:16px;padding:14px;margin:12px 0}
+.box h4{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.box p{margin:0 0 8px}
+.chart{min-height:330px}
+.news{list-style:none;margin:0;padding:0}
+.news li{padding:10px 0;border-top:1px solid var(--line)}
+.news li:first-child{border-top:0;padding-top:0}
+.news .when{font-size:12px;color:var(--mute);font-weight:600}
+.news .src{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.news .src a{font-size:13px;background:#eef2ff;border-radius:999px;padding:4px 10px;text-decoration:none}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{background:#e9ebef;color:var(--ink);text-decoration:none;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px}
+details summary{font-weight:700;cursor:pointer;min-height:28px}
+details p{white-space:pre-wrap;color:#344054;font-size:15px}
+.muted{color:var(--mute);font-size:13px}
+/* tab bar */
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav a{flex:1;max-width:190px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 6px;color:var(--mute);text-decoration:none;font-size:11px;font-weight:600;min-height:54px}
+nav a svg{width:24px;height:24px}
+nav a.on{color:var(--acc)}
+/* calcolatore */
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);font-weight:600}
+.form .wide{grid-column:1/-1}
+input,select{font:16px -apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px;width:100%}
+input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
 .verdict{display:flex;align-items:center;gap:14px}
-.lamp{width:56px;height:56px;border-radius:50%;flex:none;background:var(--na);box-shadow:0 0 0 6px color-mix(in srgb,var(--na) 25%,transparent)}
-.verdict b{display:block;font-size:30px;line-height:1.05;font-weight:700}
-.verdict span{color:var(--mute);font-size:15px}
-.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin:16px 0}
-.nums div{border-top:1px solid var(--line);padding-top:6px}
-.nums small{display:block;color:var(--mute);font-size:13px}
-.nums strong{font-weight:300;font-size:clamp(24px,3vw,30px);white-space:nowrap;font-variant-numeric:tabular-nums}
-.fig{position:relative;height:150px;margin:4px 0 8px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
-svg text{font:13px "Hanken Grotesk",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
-.checks{list-style:none;margin:8px 0 0;padding:0}
-.checks li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
-.checks i{font-style:normal;font-weight:700;text-align:center}
-.checks em{font-style:normal;color:var(--mute);font-size:13px;white-space:nowrap}
+.verdict b{display:block;font-size:26px;line-height:1.1}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.checks li:first-child{border-top:0}
+.checks i{font-style:normal;font-weight:800;text-align:center}
 .checks small{display:block;color:var(--mute);font-size:13px}
 .ok i{color:var(--go)}.no i{color:var(--stop)}.warn i{color:var(--wait)}.na i{color:var(--na)}
-fieldset{border:1px solid var(--line);border-radius:12px;padding:12px 14px 14px;margin:0 0 14px}
-legend{font-weight:700;padding:0 6px}
-legend small{font-weight:400;color:var(--mute)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:10px 12px}
-label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
-input,select{font:16px "Hanken Grotesk",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
-input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
-button{font:600 15px "Hanken Grotesk",sans-serif;color:var(--bg);background:var(--sky);border:0;border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
-button.ghost{background:transparent;color:var(--sky);border:1px solid var(--line)}
-.tick{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}
-.tick input{width:22px;min-height:22px;height:22px}
-.note{color:var(--mute);font-size:13px;margin:6px 0 0}
-.wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(16em,1fr));gap:12px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
-.card h3{margin:0;font-size:17px;display:flex;gap:8px;align-items:center}
-.dot{width:12px;height:12px;border-radius:50%;flex:none}
-.card .p{font-weight:300;font-size:26px;white-space:nowrap}
-.card small{color:var(--mute);font-size:13px}
-.card details{font-size:14px;color:var(--mute)}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
-.rules{columns:2 22em;column-gap:32px}
-.rules section{break-inside:avoid;margin:0 0 20px}
-.rules h2{font-size:20px;margin:0 0 6px}
-.rules ol{margin:0;padding-left:1.3em}
-.rules li{margin:0 0 6px}
-.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:0 5px;margin-right:4px;vertical-align:1px}
-.t-s{background:var(--sky);color:var(--bg)}.t-v{background:var(--pink);color:var(--bg)}.t-n{background:var(--wait);color:var(--bg)}
-.callout{border-left:3px solid var(--wait);padding:8px 12px;background:var(--panel);border-radius:0 10px 10px 0;margin:0 0 20px;max-width:70em}
-@media(max-width:860px){.calc{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}}
-@media(prefers-reduced-motion:no-preference){.lamp{transition:background .3s,box-shadow .3s}}
+.rules ol{margin:0;padding-left:20px}.rules li{margin:0 0 6px}
+@media(min-width:700px){.kpis{grid-template-columns:repeat(4,1fr)}}
+@media(prefers-reduced-motion:reduce){.sheet{transition:none}}
 </style>
 </head>
 <body>
 <header>
-  <h1>Sentinella Unificata</h1>
-  <p class="sub" id="stamp">Selezione della Sentinella, tempi e rischio di Stock Viewer. Prima di ogni ordine.</p>
-  <nav>
-    <a href="#calcolatore" data-v="calcolatore">Controllo ordine</a>
-    <a href="#watchlist" data-v="watchlist">Watchlist</a>
-    <a href="#regole" data-v="regole">Regole</a>
-  </nav>
+  <h1 id="htitle">Entrata</h1>
+  <div class="sync" id="sync">Caricamento…</div>
 </header>
 <main>
-<section class="view" id="v-calcolatore">
-  <div class="bar">
-    <select id="pick" aria-label="Carica un titolo dalla watchlist"></select>
-    <button class="ghost" id="ex" type="button">Esempio Adyen</button>
-    <button class="ghost" id="clear" type="button">Svuota</button>
-  </div>
-  <div class="calc">
-    <form id="f" autocomplete="off">
-      <fieldset><legend>Titolo</legend>
-        <div class="grid">
-          <label>Nome<input id="nome"></label>
-          <label>Prezzo attuale €<input id="P" inputmode="decimal"></label>
-          <label class="tick"><input type="checkbox" id="ecc">Eccezione dichiarata (salta la regola dei minimi)</label>
-        </div>
-      </fieldset>
-      <fieldset><legend>Selezione <small>· Sentinella</small></legend>
-        <div class="grid">
-          <label>Minimo a 5 anni<input id="M" inputmode="decimal"></label>
-          <label>Prezzo di 12 mesi fa<input id="Y" inputmode="decimal"></label>
-          <label>Voto fondamentale 0-5<input id="F" inputmode="decimal"></label>
-          <label>Obiettivo motivato<input id="T" inputmode="decimal"></label>
-          <label>Target medio analisti<input id="TA" inputmode="decimal"></label>
-        </div>
-      </fieldset>
-      <fieldset><legend>Ingresso <small>· Stock Viewer adattato</small></legend>
-        <div class="grid">
-          <label>Media a 50 giorni<input id="S50" inputmode="decimal"></label>
-          <label>Volume / media 3 mesi<input id="V" inputmode="decimal"></label>
-          <label>RSI 14 giorni<input id="R" inputmode="decimal"></label>
-          <label>Meglio del suo indice (4 sett.)<select id="RS"><option value="">Non so</option><option value="si">Sì</option><option value="no">No</option></select></label>
-          <label>Indice sopra media 30 sett.<select id="MK"><option value="">Non so</option><option value="si">Sì</option><option value="no">No</option></select></label>
-          <label>Giorni alla trimestrale<input id="D" inputmode="numeric"></label>
-          <label>Notizia grave aperta<select id="NG"><option value="">Non so</option><option value="no">No</option><option value="si">Sì</option></select></label>
-        </div>
-      </fieldset>
-      <fieldset><legend>Rischio <small>· Stock Viewer</small></legend>
-        <div class="grid">
-          <label>Livello di tesi rotta (stop)<input id="SL" inputmode="decimal"></label>
-          <label>Capitale €<input id="C" inputmode="decimal"></label>
-          <label>Perdita max per operazione %<input id="RP" inputmode="decimal"></label>
-          <label>Titoli dello stesso settore già in portafoglio<input id="NS" inputmode="numeric"></label>
-        </div>
-      </fieldset>
-      <p class="note" id="exnote">I valori dell'esempio sono quelli di Adyen al 30/11 dal foglio; RSI e forza relativa sono da verificare.</p>
-    </form>
-    <aside class="res" aria-live="polite">
-      <div class="verdict"><div class="lamp" id="lamp"></div><div><b id="vt">—</b><span id="vs"></span></div></div>
-      <div class="nums">
-        <div><small>Importo</small><strong id="n-imp">—</strong></div>
-        <div><small>Rischio / rendimento</small><strong id="n-rr">—</strong></div>
-        <div><small>Perdita allo stop</small><strong id="n-loss">—</strong></div>
-        <div><small>Guadagno all'obiettivo</small><strong id="n-gain">—</strong></div>
+  <section class="view" id="v-entrata">
+    <div class="counts" id="counts"></div>
+    <div class="seg" id="segE">
+      <button data-f="attivi" class="on">In osservazione</button>
+      <button data-f="scartati">Scartati</button>
+    </div>
+    <div class="list" id="listE"></div>
+  </section>
+
+  <section class="view" id="v-portafoglio">
+    <div id="ptf"></div>
+  </section>
+
+  <section class="view" id="v-controllo">
+    <div class="box">
+      <div class="verdict"><div class="light l-na" id="vLight"><i></i></div><div><b id="vt">—</b><span class="muted" id="vs"></span></div></div>
+      <div class="kpis" style="margin-top:12px">
+        <div class="kpi" style="background:var(--bg)"><small>Importo</small><strong id="k-imp">—</strong></div>
+        <div class="kpi" style="background:var(--bg)"><small>Rischio/rendimento</small><strong id="k-rr">—</strong></div>
+        <div class="kpi" style="background:var(--bg)"><small>Perdita allo stop</small><strong id="k-loss" class="neg">—</strong></div>
+        <div class="kpi" style="background:var(--bg)"><small>Guadagno all'obiettivo</small><strong id="k-gain" class="pos">—</strong></div>
       </div>
-      <div class="fig"><svg id="ladder" role="img" aria-label="Scala del prezzo"></svg></div>
-      <ul class="checks" id="checks"></ul>
-    </aside>
-  </div>
-</section>
+    </div>
+    <div class="box">
+      <h4>Dati del titolo</h4>
+      <form class="form" id="f" autocomplete="off">
+        <label class="wide">Titolo<select id="pick"></select></label>
+        <label>Prezzo attuale €<input id="P" inputmode="decimal"></label>
+        <label>Stop (tesi rotta) €<input id="SL" inputmode="decimal"></label>
+        <label>Minimo a 5 anni €<input id="M" inputmode="decimal"></label>
+        <label>Prezzo 12 mesi fa €<input id="Y" inputmode="decimal"></label>
+        <label>Obiettivo €<input id="T" inputmode="decimal"></label>
+        <label>Target analisti €<input id="TA" inputmode="decimal"></label>
+        <label>Voto fondamentale 0-5<input id="F" inputmode="decimal"></label>
+        <label>Media 50 giorni €<input id="S50" inputmode="decimal"></label>
+        <label>Volume / media (×)<input id="V" inputmode="decimal"></label>
+        <label>RSI 14 giorni<input id="R" inputmode="decimal"></label>
+        <label>Giorni alla trimestrale<input id="D" inputmode="numeric"></label>
+        <label>Meglio del suo indice<select id="RS"><option value="">Non so</option><option value="si">Sì</option><option value="no">No</option></select></label>
+        <label>Indice sopra media 30 sett.<select id="MK"><option value="">Non so</option><option value="si">Sì</option><option value="no">No</option></select></label>
+        <label>Notizia grave aperta<select id="NG"><option value="">Non so</option><option value="no">No</option><option value="si">Sì</option></select></label>
+        <label>Eccezione ai minimi<select id="EC"><option value="no">No</option><option value="si">Sì</option></select></label>
+        <label>Capitale €<input id="C" inputmode="decimal"></label>
+        <label>Perdita max %<input id="RP" inputmode="decimal"></label>
+        <label>Titoli stesso settore<input id="NS" inputmode="numeric"></label>
+      </form>
+      <p class="muted" id="exnote" style="margin:10px 0 0"></p>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost" type="button" id="ex">Esempio Adyen</button><button class="btn ghost" type="button" id="clear">Svuota</button></div>
+    </div>
+    <div class="box"><h4>Controlli</h4><ul class="checks" id="checks"></ul></div>
+  </section>
 
-<section class="view" id="v-watchlist">
-  <div class="filters">
-    <button type="button" class="ghost" data-f="attivi">Attivi</button>
-    <button type="button" class="ghost" data-f="tutti">Tutti</button>
-  </div>
-  <div class="wl" id="wl"></div>
-  <p class="note" id="wlsrc"></p>
-</section>
-
-<section class="view" id="v-regole">
-  <div class="callout"><strong>Sul backtest.</strong> Secondo il documento di Stock Viewer, su oltre 1.200 titoli in 3 anni circa il 30% delle operazioni arriva al target e circa due terzi allo stop, e il solo segnale tecnico non ha battuto l'indice. Con il 30% di operazioni vinte si guadagna solo se il guadagno medio è almeno 2,3 volte la perdita media, costi esclusi: per questo qui il rapporto minimo è 3. Il filtro fondamentale della Sentinella non è stato ancora misurato.</div>
-  <div class="rules">
-    <section><h2>Selezione</h2><ol>
-      <li><span class="tag t-s">SEN</span>Solo azioni singole di grandi aziende solide: utili, bilancio sano, debito sostenibile.</li>
-      <li><span class="tag t-s">SEN</span>Prezzo entro il 20% dal minimo a 5 anni e più basso di 12 mesi fa. Le eccezioni sono dichiarate e scritte nel foglio.</li>
-      <li><span class="tag t-s">SEN</span>Voto fondamentale almeno 4 su 5.</li>
-      <li><span class="tag t-s">SEN</span>Obiettivo motivato almeno +50%.</li>
-      <li><span class="tag t-v">SV</span>Se l'obiettivo supera il target medio degli analisti è «ambizioso»: si entra con cautela.</li>
-    </ol></section>
-    <section><h2>Momento d'ingresso</h2><ol>
-      <li><span class="tag t-v">SV</span>Uscita dalla base: chiusura sopra la media a 50 giorni con volume almeno 1,5 volte la media a 3 mesi.</li>
-      <li><span class="tag t-v">SV</span>RSI sotto 70: niente acquisti in ipercomprato.</li>
-      <li><span class="tag t-v">SV</span>Il titolo fa meglio del suo indice nelle ultime 4 settimane.</li>
-      <li><span class="tag t-v">SV</span>Indice sotto la sua media a 30 settimane: importo dimezzato.</li>
-      <li><span class="tag t-v">SV</span>Nessuna trimestrale nelle prossime 3 settimane: altrimenti si aspetta i conti.</li>
-      <li><span class="tag t-s">SEN</span>Nessuna notizia grave aperta, da fonti ammesse.</li>
-    </ol></section>
-    <section><h2>Rischio e importo</h2><ol>
-      <li><span class="tag t-s">SEN</span>Stop al livello di tesi rotta, in chiusura. <span class="tag t-n">NUOVA</span>Distanza massima 15%: oltre, si aspetta.</li>
-      <li><span class="tag t-v">SV</span>Importo = perdita accettata ÷ distanza dello stop. Perdita accettata: 5% del capitale (25 € su 500 €).</li>
-      <li><span class="tag t-s">SEN</span>Importo tra 100 € e 250 €.</li>
-      <li><span class="tag t-v">SV</span><span class="tag t-n">NUOVA</span>Rischio/rendimento almeno 3; sotto 2,3 il piano si scarta.</li>
-      <li><span class="tag t-v">SV</span>Al massimo 2 titoli dello stesso settore.</li>
-      <li><span class="tag t-v">SV</span>Lo stop non si abbassa mai.</li>
-    </ol></section>
-    <section><h2>Uscita</h2><ol>
-      <li><span class="tag t-s">SEN</span>Obiettivo raggiunto: segnale di uscita, con il giudizio su restare o incassare.</li>
-      <li><span class="tag t-s">SEN</span>Chiusura sotto il livello di tesi rotta, figura ribassista confermata, conti in peggioramento o notizia grave confermata: uscita.</li>
-      <li><span class="tag t-s">SEN</span>Rischio non confermato: allerta gialla.</li>
-    </ol></section>
-    <section><h2>Verifica dei dati</h2><ol>
-      <li><span class="tag t-s">SEN</span>Due fonti indipendenti per ogni prezzo e livello; oltre il 2% di differenza, terza fonte o «discordante».</li>
-      <li><span class="tag t-s">SEN</span>Ingresso e uscita solo con doppia conferma; il prezzo letto su Trade Republic prevale.</li>
-      <li><span class="tag t-s">SEN</span>Prima dell'ordine confronto prezzo e ISIN in app.</li>
-    </ol></section>
-    <section><h2>Legenda</h2><p class="note" style="font-size:15px"><span class="tag t-s">SEN</span>regola della Sentinella · <span class="tag t-v">SV</span>regola di Stock Viewer · <span class="tag t-n">NUOVA</span>soglia scelta per unire i due sistemi. Il controllo giornaliero e la scansione della domenica usano ancora le regole della sola Sentinella.</p></section>
-  </div>
-</section>
+  <section class="view rules" id="v-regole">
+    <div class="box" style="background:#fffbeb"><h4>Sul backtest</h4><p>Nel backtest di Stock Viewer circa il 30% delle operazioni arriva al target e circa due terzi allo stop: il solo segnale tecnico non ha battuto l'indice. Con il 30% di vincite serve un guadagno medio almeno 2,3 volte la perdita media per andare in pari, per questo il rischio/rendimento minimo qui è 3.</p></div>
+    <div class="box"><h4>1 · Selezione</h4><ol><li>Solo azioni di grandi aziende solide.</li><li>Prezzo entro il 20% dal minimo a 5 anni e più basso di 12 mesi fa (eccezioni dichiarate).</li><li>Fondamentali almeno 4 su 5.</li><li>Obiettivo almeno +50%; sopra il target degli analisti è «ambizioso».</li><li>Nessuna notizia grave aperta.</li></ol></div>
+    <div class="box"><h4>2 · Ingresso</h4><ol><li>Chiusura sopra la media a 50 giorni con volume almeno 1,5 volte la media.</li><li>RSI sotto 70.</li><li>Il titolo fa meglio del suo indice.</li><li>Indice sotto la media a 30 settimane: importo dimezzato.</li><li>Nessuna trimestrale nelle prossime 3 settimane.</li></ol></div>
+    <div class="box"><h4>3 · Rischio</h4><ol><li>Stop al livello di tesi rotta, entro il 15% dal prezzo, mai abbassato.</li><li>Importo = 5% del capitale ÷ distanza dello stop, tra 100 e 250 €.</li><li>Rischio/rendimento almeno 3 (sotto 2,3 si scarta).</li><li>Al massimo 2 titoli per settore.</li></ol></div>
+    <div class="box"><h4>4 · Uscita</h4><ol><li>Obiettivo raggiunto: semaforo rosso di uscita.</li><li>Chiusura sotto lo stop, figura ribassista, conti peggiori o notizia grave confermata: uscita.</li><li>Rischio non confermato: allerta gialla.</li></ol></div>
+    <div class="box"><h4>5 · Verifica</h4><ol><li>Due fonti per ogni dato; oltre il 2% di differenza, una terza.</li><li>Ingressi e uscite solo con doppia conferma.</li><li>Prima dell'ordine, prezzo e ISIN controllati su Trade Republic.</li></ol></div>
+    <p class="muted">I grafici sono di TradingView e servono per guardare l'andamento; i prezzi su cui decide la Sentinella sono quelli verificati con due fonti.</p>
+  </section>
 </main>
+
+<div class="sheet" id="sheet" aria-hidden="true">
+  <div class="sheet-top"><button type="button" id="back">‹ Indietro</button><b id="sTitle"></b></div>
+  <div class="sheet-body" id="sBody"></div>
+</div>
+
+<nav>
+  <a href="#entrata" data-v="entrata"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2.5"/><circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="19" r="2.5"/></svg>Entrata</a>
+  <a href="#portafoglio" data-v="portafoglio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Portafoglio</a>
+  <a href="#controllo" data-v="controllo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12l5 5L20 6"/></svg>Controllo</a>
+  <a href="#regole" data-v="regole"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h11l3 3v13H5z"/><path d="M9 11h6M9 15h6"/></svg>Regole</a>
+</nav>
 
 <script>
 {
-const SNAP = [{"titolo": "Stellantis", "stato": "Osservazione", "sem": "Rosso", "prezzo": 3.576, "carico": null, "trig_in": "Tenuta chiara sopra 3,50 € + conti annuali con cassa in miglioramento", "trig_out": "Chiusura sotto il minimo storico 3,5015 €; guidance tagliata; cassa in peggioramento", "isin": "STLAM / NL00150001Q9", "origine": "Tu", "agg": "2026-11-28"}, {"titolo": "Infineon", "stato": "Scartato", "sem": "Giallo", "prezzo": 51.58, "carico": null, "trig_in": "Chiusura settimanale sopra ~57 € (area medie 50/200 gg, dato del 20 ott) con tenuta dei minimi di novembre", "trig_out": "Chiusura sotto 45,76 € (minimo di chiusura 6 nov); taglio dell'outlook FY27 (ricavi ~20 mld, margine mid-20%)", "isin": "IFX / DE0006231004", "origine": "Sentinella", "agg": "2026-11-13"}, {"titolo": "STMicroelectronics", "stato": "Scartato", "sem": "Giallo", "prezzo": 42.2, "carico": null, "trig_in": "Tenuta sopra ~40 € nelle prossime settimane + conti Q4 (fine gennaio) in linea con la guida: ricavi 4,15 mld $, margine lordo 39%", "trig_out": "Chiusura sotto ~40 € (minimi di novembre) con guida Q1 2027 in calo", "isin": "STMMI / NL0000226223", "origine": "Sentinella", "agg": "2026-11-12"}, {"titolo": "LVMH", "stato": "Candidato", "sem": "Rosso", "prezzo": 400.95, "carico": null, "trig_in": "Tenuta dell'area 400-405 € (minimi di 6 anni) per alcune settimane + ricavi Q4 (25 gen 2027) con Moda e Pelletteria organico non più negativo + recupero di 440 €", "trig_out": "Chiusura netta sotto 400 €; nuovo peggioramento di Cina / Moda e Pelletteria", "isin": "MC / FR0000121014", "origine": "Tu", "agg": "2026-11-28"}, {"titolo": "Novo Nordisk", "stato": "Osservazione", "sem": "Giallo", "prezzo": 37.5, "carico": null, "trig_in": "Rientra tra i candidati solo se torna entro il 20% dal minimo (sotto ~36,30 €) con guidance 2027 (3 feb) che regge ai tagli di prezzo USA", "trig_out": "Chiusura sotto 30,24 € (minimo 52 sett., marzo 2026); guidance 2027 in calo marcato", "isin": "NOVO B / DK0062498333", "origine": "Tu", "agg": "2026-11-28"}, {"titolo": "Adyen", "stato": "Osservazione", "sem": "Giallo", "prezzo": 868.4, "carico": null, "trig_in": "ECCEZIONE decisa dall'utente il 13/11: ingresso su inversione tecnica confermata dai volumi. Servono insieme: (1) chiusura giornaliera sopra la media a 50 giorni (area ~920 €, da ricalcolare ogni giorno); (2) volume di quella seduta almeno 1,5 volte la media a 3 mesi, in una seduta al rialzo; (3) minimo 774,30 € non violato; (4) nessuna notizia negativa grave aperta. Prima tranche 100-150 €", "trig_out": "Chiusura sotto 774,30 € (minimo a 52 sett.): l'inversione è fallita. Crescita dei ricavi netti sotto il 20%; nuovo taglio dei margini", "isin": "ADYEN / NL0012969182 – 868,40 € letto dall'utente su Trade Republic il 13/11", "origine": "Tu", "agg": "2026-11-30"}, {"titolo": "Samsung Electronics", "stato": "Scartato", "sem": "Giallo", "prezzo": 3510.0, "carico": null, "trig_in": "Tenuta sopra ₩188.700 (chiusura 6 nov) + fine delle vendite degli investitori esteri + prezzi dei contratti memoria e guidance di fine gennaio", "trig_out": "Chiusura sotto ₩170.000 (minimo intraday 6 nov); calo dei prezzi delle memorie", "isin": "005930 KS / GDR US7960508882 (1 GDR = 25 azioni): 3.510 € letto dall'utente su Trade Republic il 12/11. Comprabile solo a frazioni. NON confondere con US7960542030 = Samsung SDI (batterie, ~79 €).", "origine": "Sentinella", "agg": "2026-11-12"}, {"titolo": "Tencent", "stato": "Scartato", "sem": "Giallo", "prezzo": 45.9, "carico": null, "trig_in": "Conti Q3 del 18 nov con margini che reggono alla spesa in AI + tenuta del minimo HK$375", "trig_out": "Chiusura sotto HK$375; nuove restrizioni USA o cinesi", "isin": "0700 HK / KYG875721634 (da verificare)", "origine": "Sentinella", "agg": "2026-11-13"}, {"titolo": "Netflix", "stato": "Scartato", "sem": "Giallo", "prezzo": 56.5, "carico": null, "trig_in": "Base sopra 61,39 $ per alcune settimane e recupero della media a 50 gg (~71 $, dato 6 nov)", "trig_out": "Chiusura sotto 61,39 $ con nuovo taglio della guidance", "isin": "NFLX / US64110L1061 (da verificare)", "origine": "Sentinella", "agg": "2026-11-13"}, {"titolo": "Adobe", "stato": "Osservazione", "sem": "Giallo", "prezzo": 214.28, "carico": null, "trig_in": "Rientra tra i candidati solo se torna entro il 20% dal minimo (sotto ~228 $) e i conti del 9 dic mostrano che l'AI non sta erodendo gli abbonamenti", "trig_out": "Chiusura sotto 190 $ (minimo 52 sett.); guidance FY27 con crescita in netto rallentamento", "isin": "ADBE / US00724F1012 (da verificare)", "origine": "Tu", "agg": "2026-11-29"}, {"titolo": "Bitcoin", "stato": "Scartato", "sem": "Giallo", "prezzo": 66100.0, "carico": null, "trig_in": "Chiusura giornaliera sopra 77.700 $ con flussi ETF tornati positivi; in alternativa prima tranche piccola solo in area 60-63.000 $", "trig_out": "Chiusura sotto il minimo 2026 (~58.500 $, fine giugno)", "isin": "BTC", "origine": "Sentinella", "agg": "2026-11-12"}, {"titolo": "Nvidia", "stato": "Osservazione", "sem": "Rosso", "prezzo": 137.35, "carico": null, "trig_in": "Nessun ingresso prima dei conti del 17 nov (dopo la chiusura USA). Poi servono: previsioni sul trimestre successivo confermate, nomina del nuovo CEO o percorso chiaro, nessuna nuova restrizione all'export, titolo che smette di fare nuovi minimi", "trig_out": "Nuove restrizioni USA all'export legate al caso; taglio delle previsioni; esito grave dell'indagine interna o dell'FBI sulla società (non solo su Huang)", "isin": "NVDA / US67066G1040 (da verificare in app)", "origine": "Tu", "agg": "2026-11-28"}, {"titolo": "Nike", "stato": "Candidato", "sem": "Giallo", "prezzo": 34.18, "carico": null, "trig_in": "Investor Day 16-17 nov con obiettivi concreti di ricavi e margini per l'anno fiscale 2028 + tenuta sopra il minimo 31,97 $ + recupero della media a 200 gg", "trig_out": "Chiusura sotto 31,97 $ (minimo di ottobre); nuovo taglio delle previsioni; Cina ancora in forte calo", "isin": "NKE / US6541061031 – 34,18 € letto dall'utente su Trade Republic il 13/11 (+8% nell'ultimo mese). Minimo in € 30,09 il 2 ott 2026 (boerse.de): il 20/11 Xetra 30,025 € (onvista) è appena sotto, nuovo minimo in euro (1 fonte).", "origine": "Sentinella", "agg": "2026-11-28"}, {"titolo": "Pernod Ricard", "stato": "Osservazione", "sem": "Giallo", "prezzo": 69.74, "carico": null, "trig_in": "Rientra tra i candidati solo se torna entro il 20% dal minimo (sotto ~69,40 €); ingresso comunque solo dopo i conti semestrali di febbraio con vendite organiche stabilizzate e dividendo confermato", "trig_out": "Chiusura sotto 57,86 € (minimo di 5 anni del 5 ott 2026); taglio del dividendo; declassamento di Moody's", "isin": "RI / FR0000120693", "origine": "Sentinella", "agg": "2026-11-28"}, {"titolo": "BFF Bank", "stato": "Osservazione", "sem": "Rosso", "prezzo": 1.242, "carico": null, "trig_in": "Nessun ingresso finché non sono noti i termini del salvataggio (prezzo dell'aumento di capitale, diluizione per gli azionisti attuali) e il via libera di Banca d'Italia", "trig_out": "Aumento di capitale fortemente diluitivo; fallimento delle trattative; smembramento o intervento delle autorità", "isin": "BFF / IT0005244402", "origine": "Tu", "agg": "2026-11-29"}, {"titolo": "Comcast", "stato": "Osservazione", "sem": "Giallo", "prezzo": 22.785, "carico": null, "trig_in": "Ritorno entro il 20% dal minimo (sotto ~24,6 $) oppure due trimestri di perdite di abbonati in calo; conti del quarto trimestre a fine gennaio 2027", "trig_out": "Chiusura sotto 20,48 $ (minimo a 52 sett.); taglio del dividendo; flusso di cassa in netto calo", "isin": "CMCSA / US20030N1019 – 22,785 € letto dall'utente su Trade Republic il 13/11", "origine": "Tu", "agg": "2026-11-29"}, {"titolo": "Lululemon", "stato": "Candidato", "sem": "Giallo", "prezzo": 98.58, "carico": null, "trig_in": "Conti Q3 (martedì 8 dic, dopo la chiusura USA) con ricavi non peggiori della guida (-10/-11%) e guida annuale confermata + tenuta del minimo 90,38 $ + chiusura settimanale sopra 112,5 $", "trig_out": "Chiusura sotto 90,38 $ (minimo dell'8 ott); nuovo taglio della guida; margini in calo al netto dei rimborsi dazi", "isin": "LULU / US5500211090 (verificato su Tradegate: Lululemon Athletica Inc., WKN A0MXBY). Minimo in € 80,90 il 7 ott 2026 (finanzen.net): prezzo a +21,4% dal minimo (26/11).", "origine": "Sentinella", "agg": "2026-11-29"}, {"titolo": "BMW", "stato": "Candidato", "sem": "Giallo", "prezzo": 58.62, "carico": null, "trig_in": "Tenuta del minimo 51,98 € + chiusura settimanale sopra la media a 200 gg (~68 €, da ricalcolare) + conti annuali (marzo 2027) con margine auto 2027 in risalita e dividendo confermato", "trig_out": "Chiusura sotto 51,98 € (minimo dell'8 ott); terzo taglio della guida; taglio forte del dividendo; Cina ancora in calo a due cifre nel 2027", "isin": "BMW / DE0005190003 (azione ordinaria; verificato su Tradegate: Bayerische Motoren Werke AG, WKN 519000)", "origine": "Sentinella", "agg": "2026-11-28"}, {"titolo": "Mercedes-Benz Group", "stato": "Candidato", "sem": "Rosso", "prezzo": 38.95, "carico": null, "trig_in": "Tenuta del minimo 38,89 € + recupero della media a 50 gg (~42 €) e poi di quella a 200 gg (~48 €, da ricalcolare) + nuova guida e piano Cina di febbraio 2027 con margine auto in risalita e dividendo sostenibile", "trig_out": "Chiusura sotto 38,89 € (minimo dell'8 ott); nuovo taglio della guida; taglio forte del dividendo; chiusura di stabilimenti con oneri pesanti", "isin": "MBG / DE0007100000 (verificato su Tradegate: Mercedes-Benz Group AG, WKN 710000)", "origine": "Sentinella", "agg": "2026-11-28"}, {"titolo": "Volkswagen (privilegiate)", "stato": "Osservazione", "sem": "Rosso", "prezzo": 68.84, "carico": null, "trig_in": "Rientra tra i candidati solo con ritorno all'utile netto (conti annuali, marzo 2027) + tenuta del minimo 65,92 € + chiusura sopra 72,72 €", "trig_out": "Chiusura sotto 65,92 € (minimo del 15 ott); nuove svalutazioni; dividendo azzerato; scioperi prolungati", "isin": "VOW3 / DE0007664039 (azione privilegiata; verificato su Tradegate: Volkswagen AG VZ, WKN 766403). NON confondere con l'ordinaria DE0007664005.", "origine": "Sentinella", "agg": "2026-11-28"}, {"titolo": "Fidelity National Information Services (FIS)", "stato": "Osservazione", "sem": "Rosso", "prezzo": 25.75, "carico": null, "trig_in": "Rientra tra i candidati se: nessun nuovo minimo per almeno 4 settimane (27,93 $ non violato) + nomina del nuovo direttore finanziario + guida 2027 confermata ai conti di febbraio", "trig_out": "Chiusura sotto 27,93 $ (minimo del 9 e 11 nov); taglio del dividendo; nuovo taglio della guida; debito in aumento", "isin": "FIS / US31620M1062 (verificato su Tradegate: Fidelity National Information Services Inc., WKN A0H1FP)", "origine": "Sentinella", "agg": "2026-11-29"}, {"titolo": "Zoetis", "stato": "Candidato", "sem": "Giallo", "prezzo": 75.25, "carico": null, "trig_in": "Tenuta del minimo 68,77 $ + chiusura sopra 85,6 $ (massimo di chiusura di novembre) e poi sopra la media a 200 gg (~90 $) + conti annuali (feb 2027) con ricavi Companion Animal USA che smettono di calare", "trig_out": "Chiusura sotto 68,77 $ (minimo a 5 anni); nuovo taglio della guida; calo a due cifre del Companion Animal USA", "isin": "ZTS / US98978V1035 (Zoetis Inc. Class A; ISIN confermato da onvista e finanzen.net, quotato a Stoccarda, Francoforte, Xetra)", "origine": "Sentinella", "agg": "2026-11-28"}, {"titolo": "Kering", "stato": "Osservazione", "sem": "Giallo", "prezzo": 178.9, "carico": null, "trig_in": "Rientra tra i candidati quando: utile netto contabile di nuovo positivo (conti annuali di febbraio 2027) + stop dei nuovi minimi per alcune settimane + tenuta sopra 149,78 € (minimo a 5 anni) + Gucci che smette di calare", "trig_out": "Chiusura sotto 149,78 € (minimo del 9 apr 2025); nuovo calo a due cifre di Gucci; debito netto di nuovo in salita", "isin": "KER / FR0000121485 (Kering SA; ISIN confermato da onvista e finanzen.net, quotato su Xetra, Stoccarda, Francoforte)", "origine": "Sentinella", "agg": "2026-11-29"}, {"titolo": "Intuit", "stato": "Candidato", "sem": "Giallo", "prezzo": 248.19, "carico": null, "trig_in": "Tenuta del minimo 252,84 $ (doppio minimo) + chiusura sopra la media a 50 gg (~313 $) con volumi in aumento + conti Q2 FY27 (fine febbraio 2027) con ricavi nella guida e chiusura della vendita di Mailchimp con avvio dei riacquisti", "trig_out": "Chiusura sotto 252,84 $ (minimo a 5 anni); nuovo taglio della guida FY27; segnali che l'AI erode TurboTax o QuickBooks", "isin": "INTU / US4612021034 (Intuit Inc., WKN 886053; ISIN confermato da onvista, finanzen.net e boerse.de; quotato su Xetra, Tradegate, Stoccarda)", "origine": "Sentinella", "agg": "2026-11-29"}];
+const SB_URL = "https://wrcsvjpkfitvizxjqjna.supabase.co", SB_KEY = "sb_publishable__XWd1lGkvdi7dWrwk5KCzQ_kUl1MUyh";
+const SNAP_W = [{"ordine": 1, "titolo": "Stellantis", "stato": "Osservazione", "semaforo": "Rosso", "prezzo": 3.576, "carico": null, "trigger_ingresso": "Tenuta chiara sopra 3,50 € + conti annuali con cassa in miglioramento", "trigger_uscita": "Chiusura sotto il minimo storico 3,5015 €; guidance tagliata; cassa in peggioramento", "isin": "STLAM / NL00150001Q9", "origine": "Tu", "aggiornato": "2026-11-28", "nota": "Ristrutturazione: liquidità ampia ma margini ~2% e cassa negativa nel Q3 2026. Q3 (28 ott): FCF industriale -4,0 mld, liquidità 42,7 mld, guidance 2026 confermata, FCF positivo atteso nel 2027. Rating BBB-/Baa3 (S&P outlook negativo): rischio trappola di valore finché la cassa non gira. TESI ROTTA il 16/11 (chiusura 3,38 €, sotto il vecchio minimo 3,5015 €; ALLERTA del 17/11, semaforo Rosso). ALLERTA del 27/11: il 26/11 Milano 3,5225 € (+8,82%), Xetra 3,515 € (+7,72%), su uno studio di JPMorgan sul settore auto (ANSA, 1 fonte; giudizio e target non verificati). Controllo 28/11 (vale la seduta di venerdì 27/11): Milano 3,576 € ultimo contratto alle 17:39 (+1,52% su 3,5225 €; apertura 3,5615 €, seduta 3,5225-3,64 €, 48,1 mln di azioni) (Borsa Italiana); NYSE 3,89 $ (onvista) = ~3,55 € convertito al cambio BCE del 27/11 (1,0957), coerente: 2 fonti. Seconda chiusura di fila sopra 3,50 € (+2,2%): inizio di tenuta, non ancora una 'tenuta chiara' per più sedute. Minimo storico intraday 3,085 € del 23/11 (Borsa Italiana): prezzo +15,9%; minimo in chiusura 3,125 € del 24/11. Medie (boerse.de, 26/11): 50 gg 3,85 €, 200 gg 5,26 €: prezzo ancora molto sotto entrambe. 25/11: rialzo del settore auto europeo dopo le quote UE provvisorie sulle importazioni di auto ibride dal 1 dic (Investing.com, 1 fonte, non testata ammessa). Notizie del 20/11: RBC taglia il target da 4 a 3 €, Sector Perform (Money.it, 1 fonte); INDISCREZIONE Le Figaro (ripresa da Reuters senza verifica) sull'uscita dal motorsport: nessun annuncio ufficiale trovato. Oddo BHF Underperform, target 3 €, prevede altri 2,2 mld di cassa bruciata nel 2027 (MF). Posizioni corte nette ~9,1-9,5% del capitale (Consob via MF, dato del 20/11). Trigger d'ingresso NON soddisfatto: servono una tenuta chiara sopra 3,50 € per più sedute E conti annuali con cassa in miglioramento; nessun ingresso. FATTI CONFERMATI: Morgan Stanley 6,9%, Goldman Sachs 5,06% e Bank of America 4,98% del capitale dichiarati alle autorità (in gran parte derivati e intermediazione); il 12/11 il Canada ha notificato l'inadempienza su Brampton: 30 giorni per rimediare o causa per centinaia di milioni. Restano: vendita di Brampton a Roshel (chiusura attesa entro fine anno); Leapmotor a Pomigliano dal 2028; piano Maserati il 10 dic.", "tv_symbol": "MIL:STLAM"}, {"ordine": 2, "titolo": "Infineon", "stato": "Scartato", "semaforo": "Giallo", "prezzo": 51.58, "carico": null, "trigger_ingresso": "Chiusura settimanale sopra ~57 € (area medie 50/200 gg, dato del 20 ott) con tenuta dei minimi di novembre", "trigger_uscita": "Chiusura sotto 45,76 € (minimo di chiusura 6 nov); taglio dell'outlook FY27 (ricavi ~20 mld, margine mid-20%)", "isin": "IFX / DE0006231004", "origine": "Sentinella", "aggiornato": "2026-11-13", "nota": "Scartato il 13/11 (verifica manuale): non è sui minimi pluriennali. 51,58 € contro un massimo a 52 settimane di 88-90 € toccato nel 2026 dopo un forte rialzo: correzione di un rally. Il minimo a 5 anni è in area 21-24 € (dato storico, non riverificato): il prezzo è oltre il doppio. Dati: FY26 ricavi 16,35 mld (+12%), outlook FY27 ~20 mld, debito netto ~5,6 mld; target tagliati dopo i conti (UBS 55 €, Deutsche Bank 75 €).", "tv_symbol": "XETR:IFX"}, {"ordine": 3, "titolo": "STMicroelectronics", "stato": "Scartato", "semaforo": "Giallo", "prezzo": 42.2, "carico": null, "trigger_ingresso": "Tenuta sopra ~40 € nelle prossime settimane + conti Q4 (fine gennaio) in linea con la guida: ricavi 4,15 mld $, margine lordo 39%", "trigger_uscita": "Chiusura sotto ~40 € (minimi di novembre) con guida Q1 2027 in calo", "isin": "STMMI / NL0000226223", "origine": "Sentinella", "aggiornato": "2026-11-12", "nota": "Scartato il 12/11: non è sui minimi. -40,5% dal massimo storico 70,86 € (22 giu 2026) ma ancora +77% da inizio anno: correzione di un rally, non un minimo pluriennale. Q3 (29 ott): ricavi 3,76 mld $ (+17,9%), cassa netta 2,1 mld $.", "tv_symbol": "MIL:STMMI"}, {"ordine": 4, "titolo": "LVMH", "stato": "Candidato", "semaforo": "Rosso", "prezzo": 400.95, "carico": null, "trigger_ingresso": "Tenuta dell'area 400-405 € (minimi di 6 anni) per alcune settimane + ricavi Q4 (25 gen 2027) con Moda e Pelletteria organico non più negativo + recupero di 440 €", "trigger_uscita": "Chiusura netta sotto 400 €; nuovo peggioramento di Cina / Moda e Pelletteria", "isin": "MC / FR0000121014", "origine": "Tu", "aggiornato": "2026-11-28", "nota": "Tecn. 2/5 – Fond. 4/5 – Potenziale +50% solo su 2-3 anni (obiettivo ~605 €); target analisti 415-524 €. TESI ROTTA il 20/11 (chiusura 381,95 €, quarta di fila sotto 400 € e sotto le chiusure minime di ottobre; ALLERTA del 21/11, semaforo Rosso). È un giudizio della Sentinella: se l'utente non ritiene 'netta' la rottura di 400 €, può riportare il semaforo a Giallo. Controllo 28/11 (vale la seduta di venerdì 27/11): Parigi 400,95 € (-0,02% su 401,05 €; apertura 398,20 €, seduta 396,90-404,05 €, 380 mila azioni) (2 fonti: ABC Bourse, onvista Paris). Seconda chiusura di fila sopra 400 € dopo sette sedute sotto, ma solo dello 0,2%: non basta per dire che la rottura è rientrata; 400 € va riconquistato con margine per più sedute. Minimo a 1 e a 5 anni 375,65 € (2 fonti): prezzo a +6,7%. Nessuna notizia specifica su LVMH nelle fonti lette. 19/11: Jefferies conferma Hold (finanzen.net). Media a 200 gg ~470 €, resistenza 486,90 € (dati del 13/11, non riverificati); nessun segnale di inversione. P/E ~16 (dato del 16/11) contro 20-25 storico. Q3: ricavi organici +1%, Moda e Pelletteria -5%; margine operativo ~22%, FCF ~14 mld, debito netto ~25 mld. Morgan Stanley vede lusso debole per 18 mesi. Acconto dividendo 5,50 €: stacco DISCORDANTE (1 dic secondo ABC Bourse / 3 dic dato precedente). NESSUN INGRESSO: il trigger chiede la tenuta di 400-405 € per alcune settimane; prima di riparlarne servono una nuova base e un nuovo livello di riferimento (375,65 €).", "tv_symbol": "EURONEXT:MC"}, {"ordine": 5, "titolo": "Novo Nordisk", "stato": "Osservazione", "semaforo": "Giallo", "prezzo": 37.5, "carico": null, "trigger_ingresso": "Rientra tra i candidati solo se torna entro il 20% dal minimo (sotto ~36,30 €) con guidance 2027 (3 feb) che regge ai tagli di prezzo USA", "trigger_uscita": "Chiusura sotto 30,24 € (minimo 52 sett., marzo 2026); guidance 2027 in calo marcato", "isin": "NOVO B / DK0062498333", "origine": "Tu", "aggiornato": "2026-11-28", "nota": "Tecn. 3/5 – Fond. 4/5 – Potenziale +50% = ~53 €, vicino al massimo a 52 sett. (53,77-54,87 €): non sostenuto dagli analisti (target medio 276 DKK, finanzen.net). ALLERTA del 20/11: soglia di rientro raggiunta, ora di nuovo SUPERATA. Controllo 28/11 (vale la seduta di venerdì 27/11): Stoccarda 37,50 € alle 20:31 (+1,83%; seduta 37,10-37,65 €) (boerse.de); gettex 37,51 € (seduta 37,10-37,72 €) (onvista): 2 fonti, scarto 0,03%. Prezzo rif. 37,50 € = Stoccarda. Chiusura ufficiale di Copenaghen NON verificata. Prezzo a +24,0% dal minimo a 52 sett. 30,24 € (boerse.de indica 30,45 €): FUORI SOGLIA (rientro solo sotto ~36,30 €, ora +3,3% sopra). Il trigger chiede ANCHE una guidance 2027 (3 feb) che regga ai tagli di prezzo USA: non ancora nota, quindi niente ingresso. Medie (boerse.de, 27/11): 50 gg 35,20 €, 200 gg 37,11 €: prezzo sopra entrambe (+1,1% sulla 200 gg), segnale tecnico positivo ma non ancora confermato. Nessuna notizia specifica dalle fonti lette. 16/11: rialzo dopo dati di uno studio su un farmaco dimagrante in bambini citati da Eli Lilly e Novo (finanzen.net, 1 fonte). Q3 (4 nov): vendite +6%, guidance 2026 alzata, FCF 60-70 mld DKK, P/E ~10-14. Negativo: dal 1 gen 2027 listini USA -50% Wegovy e -35% Ozempic; FDA ha respinto l'insulina settimanale (11 nov); Deutsche Bank Sell, Bernstein Underperform; il 9 nov l'FDA ha chiesto un'avvertenza aggiuntiva sui GLP-1 per un possibile rischio raro di perdita della vista (1 fonte, non è una testata ammessa). 13/11: via libera UE a Frehemgo (emofilia A), lancio dal 2027 (1 fonte).", "tv_symbol": "OMXCOP:NOVO_B"}, {"ordine": 6, "titolo": "Adyen", "stato": "Osservazione", "semaforo": "Giallo", "prezzo": 868.4, "carico": null, "trigger_ingresso": "ECCEZIONE decisa dall'utente il 13/11: ingresso su inversione tecnica confermata dai volumi. Servono insieme: (1) chiusura giornaliera sopra la media a 50 giorni (area ~920 €, da ricalcolare ogni giorno); (2) volume di quella seduta almeno 1,5 volte la media a 3 mesi, in una seduta al rialzo; (3) minimo 774,30 € non violato; (4) nessuna notizia negativa grave aperta. Prima tranche 100-150 €", "trigger_uscita": "Chiusura sotto 774,30 € (minimo a 52 sett.): l'inversione è fallita. Crescita dei ricavi netti sotto il 20%; nuovo taglio dei margini", "isin": "ADYEN / NL0012969182 – 868,40 € letto dall'utente su Trade Republic il 13/11", "origine": "Tu", "aggiornato": "2026-11-30", "nota": "Tecn. 2/5 – Fond. 4/5 – Potenziale +51% verso il target mediano degli analisti (1.310 €; media 1.343 €) (2 fonti). ECCEZIONE AI PARAMETRI voluta dall'utente il 13/11: non è sui minimi a 5 anni (868,40 € = +37% dal minimo di 634,40 € di ottobre 2023, letto dall'utente sul grafico Trade Republic), ma lo convincono bilancio e consenso (98% buy su Trade Republic). Non scartare. Prezzo rif. 868,40 € letto dall'utente su Trade Republic il 13/11 (non modificato). Controllo 30/11 (vale la seduta di venerdì 27/11): Amsterdam 882,60 € (+1,64%; apertura 876,40 €, seduta 875,40-889,60 €, 93.009 azioni) (onvista); Xetra 883,80 € (+1,43%) (finanzen.net): 2 fonti, scarto 0,1%. +14,0% dal minimo a 52 sett. (774,30 € nel foglio): la tesi rotta (chiusura sotto 774,30 €) NON è scattata. ALLERTA del 28/11: prima chiusura sopra la media a 50 gg (874,15 € boerse.de, 27/11; non riverificata oggi): condizione 1 del trigger soddisfatta; condizione 2 NON soddisfatta: volume circa 0,6 volte la media dell'ultimo mese (~154 mila, calcolata dallo storico onvista; media a 3 mesi non verificata). Media a 200 gg DISCORDANTE: 909,34 € boerse.de / ~1.240 € dato precedente. Nessun ingresso: serve una seduta al rialzo sopra la media a 50 gg con volume almeno 1,5 volte la media. FATTO CONFERMATO (annuncio della società del 23/11; 2 fonti: Bloomberg, Payments Dive): il cofondatore e co-CEO Pieter van der Does lascia il 31 dic e resta come consulente; Ingo Uytdehaage (co-CEO dal 2023, ex CFO) resta unico CEO; transizione pianificata da oltre tre anni. Non è una notizia negativa grave: la condizione 4 del trigger regge. 23/11: JPMorgan Overweight target 1.160 €, Jefferies Buy target 1.077 € (boerse.de, 1 fonte). Q3 (28 ott): ricavi netti +23%, margine EBITDA 2026 tagliato al 50%, obiettivo di medio termine ritirato; margine operativo ~44%, cassa netta, P/E ~23-26, nessun dividendo. Prossimi conti: 11 feb 2027 (1 fonte).", "tv_symbol": "EURONEXT:ADYEN"}, {"ordine": 7, "titolo": "Samsung Electronics", "stato": "Scartato", "semaforo": "Giallo", "prezzo": 3510.0, "carico": null, "trigger_ingresso": "Tenuta sopra ₩188.700 (chiusura 6 nov) + fine delle vendite degli investitori esteri + prezzi dei contratti memoria e guidance di fine gennaio", "trigger_uscita": "Chiusura sotto ₩170.000 (minimo intraday 6 nov); calo dei prezzi delle memorie", "isin": "005930 KS / GDR US7960508882 (1 GDR = 25 azioni): 3.510 € letto dall'utente su Trade Republic il 12/11. Comprabile solo a frazioni. NON confondere con US7960542030 = Samsung SDI (batterie, ~79 €).", "origine": "Sentinella", "aggiornato": "2026-11-12", "nota": "Scartato il 12/11: non è sui minimi. ₩208.000 (Seul, 12 nov), -44% dal massimo di giugno 2026 ma +138% in un anno e +166% da dicembre 2021 (dati letti dall'utente in app): correzione di un rally. Utili al picco del ciclo delle memorie (P/E prospettico ~3).", "tv_symbol": "KRX:005930"}, {"ordine": 8, "titolo": "Tencent", "stato": "Scartato", "semaforo": "Giallo", "prezzo": 45.9, "carico": null, "trigger_ingresso": "Conti Q3 del 18 nov con margini che reggono alla spesa in AI + tenuta del minimo HK$375", "trigger_uscita": "Chiusura sotto HK$375; nuove restrizioni USA o cinesi", "isin": "0700 HK / KYG875721634 (da verificare)", "origine": "Sentinella", "aggiornato": "2026-11-13", "nota": "Scartato il 13/11 (verifica manuale): non è sui minimi a 5 anni. ~HK$399 contro un minimo a 5 anni in area HK$190-200 (ottobre 2022; dato storico, non riverificato): il prezzo è circa il doppio. Inoltre allerta aperta: regole USA in arrivo sull'accesso da remoto ai chip avanzati per le aziende AI cinesi. Conti Q3 il 18 nov.", "tv_symbol": "HKEX:700"}, {"ordine": 9, "titolo": "Netflix", "stato": "Scartato", "semaforo": "Giallo", "prezzo": 56.5, "carico": null, "trigger_ingresso": "Base sopra 61,39 $ per alcune settimane e recupero della media a 50 gg (~71 $, dato 6 nov)", "trigger_uscita": "Chiusura sotto 61,39 $ con nuovo taglio della guidance", "isin": "NFLX / US64110L1061 (da verificare)", "origine": "Sentinella", "aggiornato": "2026-11-13", "nota": "Scartato il 13/11 (verifica manuale): non è sui minimi a 5 anni. 62,67 $ è vicino al minimo a 52 sett. (61,39 $) ma il minimo a 5 anni è del 2022, circa 16 $ rettificato per il frazionamento 10 a 1 (dato storico, non riverificato): il prezzo è quasi 4 volte tanto. Dati: Q3 ricavi +12%, margine operativo 34,6%, guidance FCF e pubblicità tagliate.", "tv_symbol": "NASDAQ:NFLX"}, {"ordine": 10, "titolo": "Adobe", "stato": "Osservazione", "semaforo": "Giallo", "prezzo": 214.28, "carico": null, "trigger_ingresso": "Rientra tra i candidati solo se torna entro il 20% dal minimo (sotto ~228 $) e i conti del 9 dic mostrano che l'AI non sta erodendo gli abbonamenti", "trigger_uscita": "Chiusura sotto 190 $ (minimo 52 sett.); guidance FY27 con crescita in netto rallentamento", "isin": "ADBE / US00724F1012 (da verificare)", "origine": "Tu", "aggiornato": "2026-11-29", "nota": "Tecn. 2/5 – Fond. 4/5 – Potenziale +50% = ~332 $ (sotto il massimo a 52 sett. 362,71 $); consenso analisti ~220-267 $ (DISCORDANTE: 220 $ finanzen.net / ~267 $ dato precedente). ALLERTA del 20/11: soglia di rientro raggiunta, ora di nuovo SUPERATA. Controllo 29/11 (domenica, vale la seduta corta di venerdì 27/11, chiusura alle 13:00 di New York): Nasdaq 234,79 $ (+0,84% su 232,83 $; apertura 232,85 $, seduta 232,66-237,00 $, volume 1,73 mln) (2 fonti: Fox Business, onvista). Prezzo rif. 214,28 € = convertito al cambio BCE del 27/11 (1,0957, via Banca d'Italia). Prezzo a +23,5% dal minimo a 52 sett. 190,12 $: FUORI SOGLIA (rientro solo sotto ~228 $, ora +3,0% sopra). Il trigger chiede ANCHE conti del 9 dic che mostrino che l'AI non erode gli abbonamenti: non ancora noti, quindi niente ingresso. Causa dei movimenti non trovata nelle fonti ammesse. Medie a 20 e 50 gg ~250-251 $ (MarketScreener al 10/11, 1 fonte, non riverificato): prezzo sotto. ~9-10 volte gli utili rettificati FY26 (media a 5 anni 27-28), FCF ~10,6 mld $. Dubbio strutturale: concorrenza dell'AI (Citi Sell, target 207 $). Nuovo CEO dal 1 dic, conti Q4 il 9 dic.", "tv_symbol": "NASDAQ:ADBE"}, {"ordine": 11, "titolo": "Bitcoin", "stato": "Scartato", "semaforo": "Giallo", "prezzo": 66100.0, "carico": null, "trigger_ingresso": "Chiusura giornaliera sopra 77.700 $ con flussi ETF tornati positivi; in alternativa prima tranche piccola solo in area 60-63.000 $", "trigger_uscita": "Chiusura sotto il minimo 2026 (~58.500 $, fine giugno)", "isin": "BTC", "origine": "Sentinella", "aggiornato": "2026-11-12", "nota": "Scartato il 12/11 su indicazione dell'utente: la lista contiene solo azioni singole (niente crypto). Dati al momento dello scarto: ~73.500 $ / 65.975 € (11 nov), -39% in € dal massimo storico, sotto la media a 200 gg.", "tv_symbol": "BITSTAMP:BTCEUR"}, {"ordine": 12, "titolo": "Nvidia", "stato": "Osservazione", "semaforo": "Rosso", "prezzo": 137.35, "carico": null, "trigger_ingresso": "Nessun ingresso prima dei conti del 17 nov (dopo la chiusura USA). Poi servono: previsioni sul trimestre successivo confermate, nomina del nuovo CEO o percorso chiaro, nessuna nuova restrizione all'export, titolo che smette di fare nuovi minimi", "trigger_uscita": "Nuove restrizioni USA all'export legate al caso; taglio delle previsioni; esito grave dell'indagine interna o dell'FBI sulla società (non solo su Huang)", "isin": "NVDA / US67066G1040 (da verificare in app)", "origine": "Tu", "aggiornato": "2026-11-28", "nota": "ECCEZIONE voluta dall'utente il 13/11: NON rispetta i parametri (non è ai minimi: circa 14 volte il prezzo di fine 2022). Scommessa su rimbalzo da evento. Semaforo Rosso: tesi rotta dal 16/11 – FATTO CONFERMATO: norma provvisoria del Dipartimento del Commercio USA contro l'accesso da remoto ai chip AI avanzati tramite data center esteri (licenze anche per Singapore, Malesia, Indonesia, Thailandia e Brasile; 90 giorni per mettersi in regola) (2 fonti: Reuters via Investing.com, TechCrunch). ALLERTA del 18/11 – CONTI Q3 FY27 (comunicato Nvidia del 17/11, FATTO CONFERMATO): ricavi 115,8 mld $ (+103% annuo), Data Center 107,6 mld $, margine lordo 74,8%, utile per azione 2,70 $; previsione Q4 130 mld $ ±3%, margine lordo 71-72%, nessun ricavo Data Center dalla Cina incluso. ALLERTA del 21/11 – CROLLO del 20/11: 125,53 $ (-14,01%, minimo a 52 sett. 124,50 $ intraday) su INDISCREZIONE Reuters (due fonti anonime): l'ufficio enforcement della SEC esaminerebbe possibili problemi contabili; si aggiunge all'indiscrezione WSJ del 17/11 su un'indagine civile SEC sulle comunicazioni agli investitori. Nessuna conferma né smentita della SEC. ALLERTA del 24/11 – RITORNO DI HUANG (FATTO CONFERMATO, comunicato Nvidia / 8-K del 23/11): il consiglio, all'unanimità, ha reintegrato Jensen Huang come presidente e CEO con effetto immediato; Colette Kress torna CFO; l'indagine indipendente sul presunto tentativo di intelligence straniera prosegue fino alla conclusione; secondo il consiglio, sulla base di pareri di alti livelli del governo USA, il rientro non comporta rischi per la sicurezza nazionale; creati un comitato per sicurezza nazionale ed export e la ricerca di un Chief Compliance Officer. Il comunicato non parla della SEC. 23/11: 165,05 $ (+31,48%, miglior seduta dal 2003); 24/11: 155,38 $ (-5,86%); 25/11: 149,30 $ (-3,91%). Controllo 28/11 (vale la seduta corta di venerdì 27/11, chiusura alle 13:00 di New York dopo il Thanksgiving): Nasdaq 150,49 $ (+0,80%; apertura 151,94 $, seduta 145,39-151,98 $, volume ~185 mln) (2 fonti: Fox Business, onvista). Prezzo rif. 137,35 € = convertito al cambio BCE del 27/11 (1,0957, via Banca d'Italia). Nessuna novità su SEC o export dalle fonti lette. Trigger d'ingresso NON soddisfatto: la condizione sul CEO ora è soddisfatta e le previsioni Q4 sono state date, ma la restrizione all'export del 16/11 resta (tesi rotta), le indiscrezioni SEC restano aperte e il titolo resta sotto il livello del rimbalzo del 23/11 (165,05 $). Semaforo resta Rosso: sta all'utente decidere se il ritorno di Huang cambia la tesi. Fatti precedenti: indagine indipendente del consiglio dall'8 nov; Huang dimesso il 12 nov e reintegrato il 23 nov; proposte di legge al Congresso; causa degli azionisti. Nessun ingresso.", "tv_symbol": "NASDAQ:NVDA"}, {"ordine": 13, "titolo": "Nike", "stato": "Candidato", "semaforo": "Giallo", "prezzo": 34.18, "carico": null, "trigger_ingresso": "Investor Day 16-17 nov con obiettivi concreti di ricavi e margini per l'anno fiscale 2028 + tenuta sopra il minimo 31,97 $ + recupero della media a 200 gg", "trigger_uscita": "Chiusura sotto 31,97 $ (minimo di ottobre); nuovo taglio delle previsioni; Cina ancora in forte calo", "isin": "NKE / US6541061031 – 34,18 € letto dall'utente su Trade Republic il 13/11 (+8% nell'ultimo mese). Minimo in € 30,09 il 2 ott 2026 (boerse.de): il 20/11 Xetra 30,025 € (onvista) è appena sotto, nuovo minimo in euro (1 fonte).", "origine": "Sentinella", "aggiornato": "2026-11-28", "nota": "Tecn. 3/5 – Fond. 3/5 – Potenziale +50% = ~57 $: sostenuto solo dagli analisti più ottimisti (Evercore 57 $, Bernstein 72 $); target medio 36,46 $ su 44 analisti (MarketScreener, dato del 13/11). Prezzo rif. 34,18 € letto dall'utente su Trade Republic il 13/11 (non modificato; il valore di mercato del 27/11 è circa 34,07 €, vedi sotto). ALLERTA del 18/11 – INVESTOR DAY del 17/11 (comunicato Nike / 8-K, FATTO CONFERMATO): FY27 confermato (ricavi in calo a una cifra alta, margine operativo rettificato ~6%, utile per azione rettificato 1,15-1,35 $); per il FY28 NESSUN obiettivo numerico: ricavi ancora in calo, anno definito 'challenging', crescita solo dal FY29. Obiettivi FY31: ~5 mld $ di ricavi in più rispetto al FY27, margine operativo 12-14%, utile per azione 3,00-3,50 $, ~12 mld $ di dividendi FY27-FY31, piano di risparmi 'Pace' da ~2,5 mld $ annui entro il 2031 (oneri ~1,3 mld $). Controllo 28/11 (vale la seduta corta di venerdì 27/11, chiusura alle 13:00 di New York): NYSE 37,33 $ (+1,83%; apertura 36,81 $, seduta 36,51-37,43 $, volume ~18 mln) (2 fonti: Fox Business 37,34 $, onvista 37,32 $) = 34,07 € convertito al cambio BCE del 27/11 (1,0957). +16,8% dal minimo a 52 sett. 31,97 $ (inizio ottobre, minimo di 13 anni): la tesi rotta (chiusura sotto 31,97 $) NON è scattata. Quarto rialzo di fila, sotto la soglia del ±7%; causa non trovata nelle fonti ammesse. Prezzo appena sopra la media a 50 gg (36,91 $) e circa il 19% sotto quella a 200 gg (46,14 $) (medie del 3/11, 1 fonte, non riverificate). Trigger d'ingresso NON soddisfatto: mancano obiettivi concreti per il FY28 e il recupero della media a 200 gg. Piper Sandler Neutral target 28 $; Truist Sell 29 $, Cantor Neutral 38 $, JPMorgan Underweight 40 $, Berenberg Sell; DZ Bank Sell, fair value 27 $ (finanzen.net, 1 fonte). Cina nel Q1 DISCORDANTE: -22% / -26%; rating S&P A (5 ott); FCF FY26 2,2 mld $ sotto i 2,4 mld $ di dividendi (1 fonte). Conti Q2 a metà dicembre.", "tv_symbol": "NYSE:NKE"}, {"ordine": 14, "titolo": "Pernod Ricard", "stato": "Osservazione", "semaforo": "Giallo", "prezzo": 69.74, "carico": null, "trigger_ingresso": "Rientra tra i candidati solo se torna entro il 20% dal minimo (sotto ~69,40 €); ingresso comunque solo dopo i conti semestrali di febbraio con vendite organiche stabilizzate e dividendo confermato", "trigger_uscita": "Chiusura sotto 57,86 € (minimo di 5 anni del 5 ott 2026); taglio del dividendo; declassamento di Moody's", "isin": "RI / FR0000120693", "origine": "Sentinella", "aggiornato": "2026-11-28", "nota": "Tecn. 3/5 – Fond. 3/5 – Potenziale +50% = ~110 € (consenso analisti ~80,5 € = +11%, 20 analisti, target tra 60 € e 122 €: il +50% è sostenuto solo dai più ottimisti). Minimo 5 anni 57,86 € del 5 ott 2026 (2 fonti: ABC Bourse, onvista). Controllo 28/11 (vale la seduta di venerdì 27/11): chiusura a Parigi 69,74 € (-1,69% su 70,94 € del 26/11; apertura 69,70 €, seduta 69,02-70,68 €, 771 mila azioni) (ABC Bourse); Stoccarda 69,78 € alle 21:56 (boerse.de): 2 fonti, scarto 0,1%. Il saldo dividendo di 2,35 € è stato staccato il 25/11. FUORI SOGLIA per poco: +20,5% dal minimo (rientro tra i candidati solo sotto ~69,43 €, ora +0,4% sopra; il minimo di seduta 69,02 € è sceso sotto la soglia, solo intraday). Supporto 69 € / resistenza 87,66 € (massimo a 1 anno). Medie (Stoccarda, boerse.de, 27/11): 50 gg 66,09 €, 200 gg 65,77 €: prezzo sopra entrambe. 25/11: JPMorgan mette Pernod Ricard sotto 'sorveglianza negativa' (ABC Bourse, 1 fonte; dettagli non verificati). P/E 13-14. Esercizio 2025/26: ricavi 9,40 mld, utile netto 1,20 mld, FCF 1,19 mld, debito netto 10,7 mld = 3,7 volte l'EBITDA (alto) (2 fonti); vendite Q1 (lug-set) -0,9% organico; Moody's Baa1 con outlook negativo (dato del 14/11). Dividendo 4,70 € (~6,7%), confermato all'assemblea del 20 nov (ABC Bourse, 1 fonte). Rischio India (11/11): le dogane bloccherebbero container di scotch sfuso di Pernod e Diageo chiedendo un dazio del 150% (notizia di stampa ripresa da Jefferies: INDISCREZIONE); l'India pesa ~13% del fatturato. Dubbio strutturale: calo dei consumi di alcol e guerra dei prezzi.", "tv_symbol": "EURONEXT:RI"}, {"ordine": 15, "titolo": "BFF Bank", "stato": "Osservazione", "semaforo": "Rosso", "prezzo": 1.242, "carico": null, "trigger_ingresso": "Nessun ingresso finché non sono noti i termini del salvataggio (prezzo dell'aumento di capitale, diluizione per gli azionisti attuali) e il via libera di Banca d'Italia", "trigger_uscita": "Aumento di capitale fortemente diluitivo; fallimento delle trattative; smembramento o intervento delle autorità", "isin": "BFF / IT0005244402", "origine": "Tu", "aggiornato": "2026-11-29", "nota": "Tecn. 1/5 – Fond. 1/5 – Potenziale: target medio analisti 2,03 €, 5 hold, nessun buy né sell (Bloomberg, via MF e Money.it; dato del 13/11). Scelto dall'utente il 13/11. NON RISPETTA I PARAMETRI: non è una grande azienda e non è solida. ALLERTA del 20/11. Controllo 29/11 (domenica, vale la seduta di venerdì 27/11): Milano 1,242 € alle 17:35 (+0,49% su 1,236 €; seduta 1,222-1,273 €, 3,28 mln di azioni) (2 fonti: Borsa Italiana, Milano Finanza). Minimo dell'anno resta 1,116 € intraday (20/11, Borsa Italiana) e 1,14 € in chiusura; massimo dell'anno 9,725 € il 14/01/26. 26/11: Artisan Partners scende sotto il 5% del capitale (Teleborsa, 1 fonte). L'esclusiva con Cerberus scade a fine novembre (lunedì 30/11): attesa una decisione o una nuova proroga; nessun comunicato né notizia nuova nel fine settimana dalle fonti lette. FATTI (MF, 26/11): il cda del 25/11 ha esaminato lo stato della trattativa con Cerberus, senza esito comunicato; interrogazione al Senato di 11 senatori Pd (24/11) che chiede, tra l'altro, se il governo userà il golden power in caso di ingresso di Cerberus; la cordata italiana di Del Bono 'non risulta ancora formalizzata'. INDISCREZIONE (MF; ripresa da Business People il 25/11): secondo alcune fonti una svolta sarebbe imminente, obiettivo firma entro Natale e piano industriale a inizio 2027; Cerberus chiederebbe una valutazione rivista e garanzie sull'inoptato, Lazard incaricata della fairness. FATTI CONFERMATI: trattativa in esclusiva con un'affiliata di Cerberus, prorogata a fine novembre; due commissari affiancano il cda; quasi 3 mld di crediti factoring riclassificati in default; utile netto rettificato Q3 8 mln (-81%); CET1 11,25%; possibili carenze patrimoniali entro il 2028 o prima. Proposta Cerberus (MF): 180 mln di aumento riservato per il 30% più fino a 220 mln in opzione agli attuali azionisti; Amco come piano di riserva (INDISCREZIONE); Banca d'Italia avrebbe auspicato lo smembramento (FT, dato del 13/11). Il trigger d'ingresso resta NON soddisfatto: termini del salvataggio e via libera di Banca d'Italia ancora ignoti.", "tv_symbol": "MIL:BFF"}, {"ordine": 16, "titolo": "Comcast", "stato": "Osservazione", "semaforo": "Giallo", "prezzo": 22.785, "carico": null, "trigger_ingresso": "Ritorno entro il 20% dal minimo (sotto ~24,6 $) oppure due trimestri di perdite di abbonati in calo; conti del quarto trimestre a fine gennaio 2027", "trigger_uscita": "Chiusura sotto 20,48 $ (minimo a 52 sett.); taglio del dividendo; flusso di cassa in netto calo", "isin": "CMCSA / US20030N1019 – 22,785 € letto dall'utente su Trade Republic il 13/11", "origine": "Tu", "aggiornato": "2026-11-29", "nota": "Tecn. 3/5 – Fond. 3/5 – Potenziale +50% = ~37,3 $, sopra il massimo a 52 sett. (32,86 $): non sostenuto dagli analisti, target medio 30,08 $ (1 fonte). Scelto dall'utente il 13/11. Prezzo rif. 22,785 € letto dall'utente su Trade Republic il 13/11 (non modificato). Controllo 29/11 (domenica, vale la seduta corta di venerdì 27/11, chiusura alle 13:00 di New York): Nasdaq 26,08 $ (Fox Business: +1,36%, seduta 25,73-26,19 $, volume 12,6 mln) / 26,00 $ (finanzen.net, +1,11%): 2 fonti, scarto 0,3% ≈ 23,73-23,80 € convertito al cambio BCE del 27/11 (1,0957). Minimo a 52 sett. 20,48 $ (2 fonti): prezzo a +27%, FUORI SOGLIA (rientro sotto ~24,58 $, ora circa +6% sopra). Nessuna notizia sul titolo dalle fonti lette. 5 anni -41/-43% (2 fonti). Flusso di cassa libero 17,1 mld $ in 12 mesi contro ~90 mld $ di capitalizzazione; P/E ~8; dividendo ~5,5% coperto (dato del 16/11); debito totale 87,4 mld $, in calo. Problema strutturale: -144.000 abbonati banda larga nel terzo trimestre, ricavi banda larga -4,7%, concorrenza della fibra; il mobile cresce (+15%). Separazione di NBCUniversal e Sky in corso. KeyBanc Underweight.", "tv_symbol": "NASDAQ:CMCSA"}, {"ordine": 17, "titolo": "Lululemon", "stato": "Candidato", "semaforo": "Giallo", "prezzo": 98.58, "carico": null, "trigger_ingresso": "Conti Q3 (martedì 8 dic, dopo la chiusura USA) con ricavi non peggiori della guida (-10/-11%) e guida annuale confermata + tenuta del minimo 90,38 $ + chiusura settimanale sopra 112,5 $", "trigger_uscita": "Chiusura sotto 90,38 $ (minimo dell'8 ott); nuovo taglio della guida; margini in calo al netto dei rimborsi dazi", "isin": "LULU / US5500211090 (verificato su Tradegate: Lululemon Athletica Inc., WKN A0MXBY). Minimo in € 80,90 il 7 ott 2026 (finanzen.net): prezzo a +21,4% dal minimo (26/11).", "origine": "Sentinella", "aggiornato": "2026-11-29", "nota": "Tecn. 2/5 – Fond. 3/5 – Potenziale +50% = ~162 $ (consenso analisti ~104 $, Hold, dato precedente, 1 fonte; il +50% è sostenuto solo dai più ottimisti; target massimo DISCORDANTE: 175 $ Barchart / 255 $ StockAnalysis). Minimo 5 anni 90,38 $ intraday tra fine settembre e inizio ottobre 2026 (8 ott secondo il dato precedente, 1 fonte per la data; chiusura minima 91,88 $ il 7 ott) (2 fonti per il livello: Fox Business, onvista). Controllo 29/11 (domenica, vale la seduta corta di venerdì 27/11, chiusura alle 13:00 di New York): Nasdaq 108,01 $ (+0,53% su 107,44 $; apertura 107,25 $, seduta 107,04-108,93 $, volume 1,38 mln contro una media di 2,84 mln) (2 fonti: Fox Business, FinancialContent; onvista coerente). Prezzo rif. 98,58 € = convertito al cambio BCE del 27/11 (1,0957; 2 fonti: BCE, Banca d'Italia). Prezzo a +19,5% dal minimo in dollari: appena dentro la soglia del 20% (esce sopra ~108,46 $); in euro +21,8% dal minimo di 80,90 € del 7 ott (finanzen.net; boerse.de 81,40 €), cioè fuori soglia in euro. 1 anno -38,2% (stockanalysis, dato del 20/11, 1 fonte). Supporto 90,38 $ / resistenza 112,5 $ (chiusura più alta di novembre, 1 fonte). Medie: 50 gg ~101,5-102,0 $, 200 gg ~127-128 $ (2 fonti: stockanalysis al 20/11, TipRanks al 25/11): prezzo circa 6% sopra la media a 50 gg e circa 15% sotto quella a 200 gg; inversione non confermata. P/E ~8,8 (Fox Business). Conti Q2 (3 set, comunicato della società): ricavi 2,4 mld $ (-4%), Americhe -8%, utile netto 329 mln $, cassa 1,4 mld $; guida 2026: ricavi 10,35-10,50 mld $ (-5/-7%), Q3 atteso -10/-11%. Flusso di cassa libero 12 mesi 1,35 mld $ (stockanalysis, 1 fonte). Causa del ribasso: domanda in calo in Nord America e marchio meno forte (in parte strutturale), cambio di vertice. Morgan Stanley Underweight con target 87 $ (circa 13 nov, solo titolo). INDISCREZIONE: Michael Burry avrebbe comprato azioni (non verificato). Nessuna notizia nuova dalle fonti lette. Conti Q3 martedì 8 dic dopo la chiusura USA (comunicato della società del 24/11; 2 fonti). Capitalizzazione ~11,9 mld $: la più piccola della lista.", "tv_symbol": "NASDAQ:LULU"}, {"ordine": 18, "titolo": "BMW", "stato": "Candidato", "semaforo": "Giallo", "prezzo": 58.62, "carico": null, "trigger_ingresso": "Tenuta del minimo 51,98 € + chiusura settimanale sopra la media a 200 gg (~68 €, da ricalcolare) + conti annuali (marzo 2027) con margine auto 2027 in risalita e dividendo confermato", "trigger_uscita": "Chiusura sotto 51,98 € (minimo dell'8 ott); terzo taglio della guida; taglio forte del dividendo; Cina ancora in calo a due cifre nel 2027", "isin": "BMW / DE0005190003 (azione ordinaria; verificato su Tradegate: Bayerische Motoren Werke AG, WKN 519000)", "origine": "Sentinella", "aggiornato": "2026-11-28", "nota": "Tecn. 2/5 – Fond. 3/5 – Potenziale +50% = ~81,5 € (sotto il massimo a 52 sett. 97,88 €; consenso analisti DISCORDANTE: 67,77 € StockAnalysis / 71,85 € finanzen.net / 75,05 € onvista; target massimo 90 €: il +50% è sostenuto solo dai più ottimisti). Minimo 5 anni 51,98 € dell'8 ott 2026 (2 fonti: finanzen.net, onvista; boerse.de indica 52,48 € a Stoccarda). Controllo 28/11 (vale la seduta di venerdì 27/11): Xetra 58,62 € alle 17:46 (+2,02%) (onvista); Tradegate 58,54 € alle 17:45 (+1,39%) (wallstreet-online): 2 fonti, scarto 0,1%. Prezzo rif. 58,62 € = Xetra (il 26/11 era Stoccarda 57,36 €: piazze diverse, confronto solo indicativo). Terzo rialzo di fila, sotto la soglia del ±7%. Prezzo a +12,8% dal minimo 51,98 €: la tesi rotta NON è scattata. Seconda chiusura sopra la media a 50 gg (56,66 €, boerse.de 27/11; +3,5%); media a 200 gg 67,02 € ancora lontana (-12,5%): inversione non confermata, il trigger chiede una chiusura settimanale sopra la 200 gg. Notizie (solo titoli, 1 fonte): 27/11 DZ Bank conferma Halten (wallstreet-online); 26/11 firmato il nuovo contratto di categoria dei metalmeccanici tedeschi, niente scioperi (dpa-AFX); 25/11 JPMorgan Overweight, target 68 € (wallstreet-online). 25/11: rialzo del settore auto (quote UE provvisorie sulle importazioni di ibride dal 1 dic, Investing.com, 1 fonte). RBC ha tagliato il target da 58 a 56 €, Sector Perform (boerse.de, 1 fonte, data non indicata). 19/11 UBS Neutral (finanzen.net). 16/11: richiamo di centinaia di migliaia di auto negli USA (Dow Jones via finanzen.net, solo titolo: costi non noti, non verificato). P/E ~8-10 sul 2026. Q3 (4 nov): ricavi 30,45 mld (-5,8%), EBIT 1,59 mld (-29,7%), margine auto 3,4% (2 fonti). Guida 2026 tagliata due volte: margine auto tra -0,5% e +0,5% per gli oneri di ristrutturazione; consegne in Cina -24,8% nel Q3 (1 fonte). Dividendo 2025 4,40 €; decisione sul prossimo a febbraio 2027 (rischio taglio). Causa del ribasso: Cina (in parte STRUTTURALE), dazi USA, ristrutturazione (8.000 posti entro il 2027).", "tv_symbol": "XETR:BMW"}, {"ordine": 19, "titolo": "Mercedes-Benz Group", "stato": "Candidato", "semaforo": "Rosso", "prezzo": 38.95, "carico": null, "trigger_ingresso": "Tenuta del minimo 38,89 € + recupero della media a 50 gg (~42 €) e poi di quella a 200 gg (~48 €, da ricalcolare) + nuova guida e piano Cina di febbraio 2027 con margine auto in risalita e dividendo sostenibile", "trigger_uscita": "Chiusura sotto 38,89 € (minimo dell'8 ott); nuovo taglio della guida; taglio forte del dividendo; chiusura di stabilimenti con oneri pesanti", "isin": "MBG / DE0007100000 (verificato su Tradegate: Mercedes-Benz Group AG, WKN 710000)", "origine": "Sentinella", "aggiornato": "2026-11-28", "nota": "Tecn. 1/5 – Fond. 3/5 – Potenziale +50% = ~56,4 € (massimo a 52 sett. 62,31 €; consenso analisti DISCORDANTE: 53,20 € StockAnalysis / 55,43 € onvista / 55,94 € finanzen.net / 59,10 € wallstreet-online; target massimo 70-74 €: il +50% è sostenuto solo dai più ottimisti). Minimo 5 anni di riferimento 38,89 € dell'8 ott 2026 (2 fonti: finanzen.net, onvista). TESI ROTTA il 19/11 (ALLERTA del 20/11, semaforo Rosso). Controllo 28/11 (vale la seduta di venerdì 27/11): Xetra 38,95 € (+0,67%; apertura 38,92 €, seduta 38,61-39,26 €, 2,18 mln di azioni) (onvista); Tradegate 38,92 € alle 17:44 (+0,44%) (wallstreet-online): 2 fonti, scarto 0,1%. Prezzo rif. 38,95 € = Xetra. Terzo rialzo di fila e prima chiusura sopra il minimo di riferimento 38,89 € dal 18/11, ma solo dello 0,15%: non annulla la rottura; 38,89 € va riconquistato con margine per più sedute. Minimo a 52 settimane DISCORDANTE: 37,14 € del 24/11 (onvista) / 37,51 € (boerse.de). Notizie (solo titoli, 1 fonte): 27/11 comunicato EQS 'informazione sul mercato dei capitali' (contenuto non letto); 25/11 JPMorgan taglia il target da 70 a 50 €, Overweight (boerse.de); 26/11 firmato il nuovo contratto di categoria dei metalmeccanici tedeschi, niente scioperi (dpa-AFX). Nessuna notizia grave nuova. RBC ha tagliato il target da 44 a 38 €, hold (boerse.de, 1 fonte, data non indicata). 19/11 UBS conferma Neutral, target 42,50 € (boerse.de, wallstreet-online); 23-25/11 riacquisto di 55.216 azioni (~2,1 mln €) per il piano azionario dei dipendenti (wallstreet-online, 1 fonte). Resta aperto – FATTO CONFERMATO del 12/11: la direzione ha fermato per ora tutti i nuovi investimenti nei siti tedeschi e valuta la chiusura di stabilimenti (2 fonti: Reuters via Yahoo Finance; Euronews); nessuna chiusura decisa né onere quantificato. Medie (boerse.de, 27/11): 50 gg 40,57 €, 200 gg 47,09 €: prezzo sotto entrambe (-4,0% dalla 50 gg). P/E ~7,7 (dato del 17/11, non ricalcolato). Q3 (29 ott): ricavi 30,7 mld, EBIT rettificato 1,78 mld (-15%), margine auto 2,5% (da 4,8%), vendite in Cina -31% (1 fonte). Guida 2026 tagliata il 27 ott: margine auto 2-3% (Reuters). Dividendo 2025 3,50 € (rischio taglio; stima 2026 2,99-3,50 €). Causa del ribasso: Cina (in parte STRUTTURALE), dazi, costi. Conti annuali, nuova guida e piano Cina il 18 feb 2027 (2 fonti: finanzen.ch, wallstreet-online). NESSUN INGRESSO: prima di riparlarne servono una nuova base e un nuovo livello di riferimento.", "tv_symbol": "XETR:MBG"}, {"ordine": 20, "titolo": "Volkswagen (privilegiate)", "stato": "Osservazione", "semaforo": "Rosso", "prezzo": 68.84, "carico": null, "trigger_ingresso": "Rientra tra i candidati solo con ritorno all'utile netto (conti annuali, marzo 2027) + tenuta del minimo 65,92 € + chiusura sopra 72,72 €", "trigger_uscita": "Chiusura sotto 65,92 € (minimo del 15 ott); nuove svalutazioni; dividendo azzerato; scioperi prolungati", "isin": "VOW3 / DE0007664039 (azione privilegiata; verificato su Tradegate: Volkswagen AG VZ, WKN 766403). NON confondere con l'ordinaria DE0007664005.", "origine": "Sentinella", "aggiornato": "2026-11-28", "nota": "Tecn. 1/5 – Fond. 2/5 – Potenziale +50% = ~94 € (consenso analisti DISCORDANTE: 99,30 € finanzen.net / 101,96 € StockAnalysis / 107,80 € onvista / 109,64 € wallstreet-online; target tra 70 e 131 €): il +50% coincide circa con il consenso medio. NON CANDIDATO: nei 9 mesi 2026 il risultato dopo le imposte è -2,7 mld € (comunicato della società, 29 ott) → manca il parametro 'azienda con utili'. TESI ROTTA il 18/11 (ALLERTA del 19/11, semaforo Rosso). Controllo 28/11 (vale la seduta di venerdì 27/11): Tradegate 68,84 € alle 17:45 (+1,21% su 68,02 €) (wallstreet-online); Stoccarda 68,38 € alle 18:40 (+0,89%; seduta 68,00-69,06 €) (boerse.de): 2 fonti, scarto 0,7%. Prezzo rif. 68,84 € = Tradegate. Terzo rialzo di fila, sotto la soglia del ±7%. Di nuovo sopra il vecchio minimo 65,92 € (+4,4%): il livello regge, ma la tesi resta rotta finché non si forma una base; resistenza successiva 72,72 € (Lynx, 13 ott, 1 fonte). Il minimo a 10 anni resta 61,62-61,64 € intraday del 23/11 (onvista, wallstreet-online). Medie (boerse.de, 27/11): 50 gg 68,98 €, 200 gg 79,96 €: prezzo appena sotto la 50 gg e lontano dalla 200 gg. Contratti (dpa-AFX, solo titoli, 1 fonte): il 26/11 firmato il nuovo contratto di categoria dei metalmeccanici tedeschi, niente scioperi; VW ha un contratto aziendale proprio e il 27/11 l'IG Metall ha detto di voler applicare anche a VW l'accordo pilota; secondo la sintesi automatica di wallstreet-online VW chiede due anni senza aumenti e altri 12.000 tagli di posti, con possibili scioperi d'avvertimento da gennaio (non verificato). 25/11: JPMorgan Neutral, target 85 € (wallstreet-online, 1 fonte). 24/11: a Braunschweig è iniziato l'ultimo grande processo per il caso diesel (boerse.de, finanzen.net, solo titoli). 19/11: UBS Neutral, target 70 €. 17/11: l'AD Blume alla ZDF ha detto che è in gioco 'in sostanza la sopravvivenza dell'industria automobilistica tradizionale' (AktienCheck, 1 fonte). 9 mesi 2026 (comunicato della società): ricavi 233,4 mld (-2,2%), risultato operativo 0,07 mld dopo 8,7 mld di oneri; liquidità netta auto 33,0 mld; guida 2026: margine operativo fino all'1%. Dividendo 2025 DISCORDANTE: 5,26 € / 6,36 €. Causa del ribasso: Cina (STRUTTURALE), Porsche, dazi USA (Messico); piano di tagli da ~31 mld. Nessun ingresso: prima di riparlarne servono una nuova base, il ritorno all'utile e un nuovo livello di riferimento.", "tv_symbol": "XETR:VOW3"}, {"ordine": 21, "titolo": "Fidelity National Information Services (FIS)", "stato": "Osservazione", "semaforo": "Rosso", "prezzo": 25.75, "carico": null, "trigger_ingresso": "Rientra tra i candidati se: nessun nuovo minimo per almeno 4 settimane (27,93 $ non violato) + nomina del nuovo direttore finanziario + guida 2027 confermata ai conti di febbraio", "trigger_uscita": "Chiusura sotto 27,93 $ (minimo del 9 e 11 nov); taglio del dividendo; nuovo taglio della guida; debito in aumento", "isin": "FIS / US31620M1062 (verificato su Tradegate: Fidelity National Information Services Inc., WKN A0H1FP)", "origine": "Sentinella", "aggiornato": "2026-11-29", "nota": "Tecn. 1/5 – Fond. 3/5 – Potenziale +50% = ~42,5 $ (consenso analisti DISCORDANTE: 36,77 $ StockAnalysis / 41,12 $ MarketBeat / 34,30 $ Fox Business; JPMorgan 38 $, KBW 42 $): il +50% è sostenuto solo dai più ottimisti. NON CANDIDATO: evento grave aperto (taglio della guida e uscita del direttore finanziario il 4-5 nov). TESI ROTTA dal 17/11 (chiusura NYSE 27,47 $, sotto il minimo di riferimento 27,93 $; 2 fonti: onvista, FinancialContent; ALLERTA del 20/11, semaforo Rosso). Controllo 29/11 (domenica, vale la seduta corta di venerdì 27/11, chiusura alle 13:00 di New York): NYSE 28,21 $ (+2,06% su 27,64 $; apertura 27,60 $, seduta 27,58-28,41 $, 2,71 mln di azioni) (2 fonti: onvista 28,21 $, Fox Business 28,22 $). Prezzo rif. 25,75 € = convertito al cambio BCE del 27/11 (1,0957, via Banca d'Italia). Minimo a 52 sett. 25,64-25,65 $ (2 fonti) non violato: prezzo +10,0%. Prima chiusura sopra il vecchio supporto 27,93 $ dal 16/11, ma solo dell'1,0%: non annulla la rottura; 27,93 $ va riconquistato con margine per più sedute; resistenza successiva 38,99 $ (chiusura del 3 nov, 1 fonte). P/E ~4,7 sull'utile per azione rettificato 2026 (5,82-5,89 $). Q3 (4 nov): ricavi 3,45 mld $ (+3,7% pro forma), flusso di cassa libero 695 mln $; debito 20,8 mld $ contro 740 mln $ di cassa (ALTO); riacquisti sospesi, dividendo 1,76 $ annuo mantenuto (prossimo stacco 0,44 $ il 14 dic, Fox Business, 1 fonte); quadro preliminare 2027: ricavi tra -0,5% e +1%, utile per azione in calo (1 fonte secondaria). Causa: ritardi nelle conversioni dei clienti, fusioni tra banche, meno licenze (rischio strutturale). Direttore finanziario Kehoe uscito il 5 nov, sostituta ad interim. Nessuna notizia nuova dalle fonti lette. NESSUN INGRESSO: prima di riparlarne servono una nuova base e un nuovo livello di riferimento.", "tv_symbol": "NYSE:FIS"}, {"ordine": 22, "titolo": "Zoetis", "stato": "Candidato", "semaforo": "Giallo", "prezzo": 75.25, "carico": null, "trigger_ingresso": "Tenuta del minimo 68,77 $ + chiusura sopra 85,6 $ (massimo di chiusura di novembre) e poi sopra la media a 200 gg (~90 $) + conti annuali (feb 2027) con ricavi Companion Animal USA che smettono di calare", "trigger_uscita": "Chiusura sotto 68,77 $ (minimo a 5 anni); nuovo taglio della guida; calo a due cifre del Companion Animal USA", "isin": "ZTS / US98978V1035 (Zoetis Inc. Class A; ISIN confermato da onvista e finanzen.net, quotato a Stoccarda, Francoforte, Xetra)", "origine": "Sentinella", "aggiornato": "2026-11-28", "nota": "Tecn. 3/5 – Fond. 3/5 – Potenziale +50% = ~118,7 $ (obiettivo motivato: 19 volte l'utile per azione rettificato 2026 guidato di 6,25-6,35 $, ancora sotto la media decennale di ~39 volte (1 fonte: Motley Fool, apr 2026); consenso analisti ~89-93 $ = +8/+13% (2 fonti: stockanalysis 88,62 $, Zonebourse 89,69 $, MarketScreener 93 $ al 23/10); target massimo DISCORDANTE: 115 $ J.P. Morgan del 16/10 (Zonebourse) / 155 $ (MarketScreener, Investing): il +50% è sopra quasi tutti gli analisti ed è un'ipotesi su 2-3 anni). Minimo 5 anni 68,77 $ intraday (2 fonti: onvista, Fox Business 68,78 $), toccato tra fine settembre e inizio ottobre 2026 (in euro 61,16 € il 25/09 a Stoccarda, boerse.de; chiusura minima 69,10 $ il 1/10, stockanalysis): 1 fonte per la data. Che sia il minimo a 5 anni: 2 fonti (minimi annui 2021-2025 tutti sopra 114 $, macrotrends; finanzen.net -63,6% a 5 anni). Controllo 28/11 (vale la seduta corta di venerdì 27/11, chiusura alle 13:00 di New York): NYSE 82,45 $ (-0,18%; seduta 81,80-82,81 $, volume 1,89 mln contro una media di 4,63 mln) (2 fonti: onvista 82,45 $, Fox Business 82,48 $). Prezzo rif. 75,25 € = convertito al cambio BCE del 27/11 (1,0957); Stoccarda 75,00 € (onvista). Prezzo a +19,9% dal minimo. Supporto 68,77 $ / resistenza 85,57 $ (chiusura del 18/11, 1 fonte) e media a 200 gg. Medie: 50 gg 77,19 $, 200 gg 90,42 $ (stockanalysis, dato del 22/11): prezzo sopra la media a 50 gg e circa 9% sotto quella a 200 gg. Base dal minimo di inizio ottobre, nessun nuovo minimo da allora: discesa fermata, inversione non confermata. P/E ~13 sull'utile rettificato 2026 contro una media decennale di ~39 (1 fonte). Q3 (5 nov, comunicato della società, FATTO CONFERMATO): ricavi 2,39 mld $ (-1%), utile netto 591 mln $ (-18%), utile per azione rettificato 1,75 $ (+3%); guida 2026: ricavi 9,22-9,32 mld $ (-2/-1% organico), utile per azione rettificato alzato a 6,25-6,35 $; Companion Animal USA -8% per sensibilità al prezzo, concorrenza in dermatologia e generici. Utile netto 12 mesi ~2,5 mld $, flusso di cassa libero 2,24 mld $, debito netto ~7,7 mld $ (circa 2 volte l'EBITDA, sostenibile; 1 fonte per il debito: stockanalysis). Dividendo ~2,7%. Causa del ribasso: domanda veterinaria USA più debole (ciclica) ma anche concorrenza e generici sui farmaci per la pelle (in parte STRUTTURALE). Notizie: Jefferies declassa a Hold, target 83 $ (20/10, MarketScreener, 1 fonte); nessun evento grave aperto dalle fonti lette. Capitalizzazione ~35 mld $. Nuovo ingresso nella lista il 22/11.", "tv_symbol": "NYSE:ZTS"}, {"ordine": 23, "titolo": "Kering", "stato": "Osservazione", "semaforo": "Giallo", "prezzo": 178.9, "carico": null, "trigger_ingresso": "Rientra tra i candidati quando: utile netto contabile di nuovo positivo (conti annuali di febbraio 2027) + stop dei nuovi minimi per alcune settimane + tenuta sopra 149,78 € (minimo a 5 anni) + Gucci che smette di calare", "trigger_uscita": "Chiusura sotto 149,78 € (minimo del 9 apr 2025); nuovo calo a due cifre di Gucci; debito netto di nuovo in salita", "isin": "KER / FR0000121485 (Kering SA; ISIN confermato da onvista e finanzen.net, quotato su Xetra, Stoccarda, Francoforte)", "origine": "Sentinella", "aggiornato": "2026-11-29", "nota": "Tecn. 1/5 – Fond. 2/5 – Potenziale +50% = ~268 € (consenso analisti DISCORDANTE: 202,63 € ABC Bourse, 8 analisti / 239,84 € Zonebourse, 26 analisti / 244,43 € stockanalysis; target massimo 327 €, 1 fonte; Bernstein 210 € e Jefferies 200 € il 23/10, Il Sole 24 Ore: il +50% è sostenuto solo dai più ottimisti e su 2-3 anni). Minimo 5 anni 149,78 € intraday a Parigi (2 fonti per il livello: Zonebourse, ABC Bourse), datato 9 apr 2025 da ABC Bourse e Tradingsat. Controllo 29/11 (domenica, vale la seduta di venerdì 27/11): Parigi 178,90 € (+0,56% su 177,90 €; apertura 176,66 €, seduta 176,28-180,38 €) (2 fonti: Zonebourse, ABC Bourse; onvista coerente); Stoccarda 179,46 € in serata (boerse.de). Prezzo rif. 178,90 € = Parigi. Prezzo a +19,4% dal minimo a 5 anni: appena dentro la soglia del 20%. Il minimo a 52 settimane resta 171,70 € (2 fonti: Zonebourse, ABC Bourse; 23/11 secondo onvista): quattro sedute sopra, ma discesa non ancora fermata in modo confermato, quindi al massimo Giallo. 1 anno -40,5% (ABC Bourse) / -41,5% (finanzen.net), dato del 20/11. Medie (boerse.de, Stoccarda, 27/11): 50 gg 198,97 €, 200 gg 240,54 €: prezzo molto sotto entrambe (circa -10% e -25%). Supporto 149,78 € / resistenza 206,55 € (minimo di 250 sedute rotto il 23/10, Idéal Investisseur, 1 fonte). NON CANDIDATO: utile netto contabile negativo sugli ultimi 12 mesi (circa -213 mln €, per oneri non ricorrenti; stockanalysis e calcolo della verifica), anche se l'utile ricorrente resta positivo (FY2025 utile netto 72 mln €, ricorrente 532 mln €). H1 2026 (comunicato della società, FATTO CONFERMATO, 2 fonti): ricavi 7,22 mld € (+1% a perimetro costante), margine operativo ricorrente 12,8%, utile netto 189 mln € (da 474), debito netto escluso leasing 3,3 mld € al 30/06 (da 8,0 mld a fine 2025, dopo la cessione di Kering Beauté a L'Oréal). Q3 (22/10, FATTO CONFERMATO, Il Sole 24 Ore): ricavi 3,345 mld € (-1% a perimetro costante), Gucci 1,291 mld € (-6%), Asia-Pacifico -14% per Gucci; titolo crollato il 23/10. Causa del ribasso: crisi di Gucci (in parte STRUTTURALE) e frenata del lusso. Rischio trappola di valore. Concentrazione: secondo titolo del lusso con LVMH. Nessuna notizia nuova dalle fonti lette. Nuovo ingresso nella lista il 22/11.", "tv_symbol": "EURONEXT:KER"}, {"ordine": 24, "titolo": "Intuit", "stato": "Candidato", "semaforo": "Giallo", "prezzo": 248.19, "carico": null, "trigger_ingresso": "Tenuta del minimo 252,84 $ (doppio minimo) + chiusura sopra la media a 50 gg (~313 $) con volumi in aumento + conti Q2 FY27 (fine febbraio 2027) con ricavi nella guida e chiusura della vendita di Mailchimp con avvio dei riacquisti", "trigger_uscita": "Chiusura sotto 252,84 $ (minimo a 5 anni); nuovo taglio della guida FY27; segnali che l'AI erode TurboTax o QuickBooks", "isin": "INTU / US4612021034 (Intuit Inc., WKN 886053; ISIN confermato da onvista, finanzen.net e boerse.de; quotato su Xetra, Tradegate, Stoccarda)", "origine": "Sentinella", "aggiornato": "2026-11-29", "nota": "Tecn. 2/5 – Fond. 4/5 – Potenziale +50% = ~410 $ (obiettivo motivato: circa 18 volte l'utile per azione rettificato FY27 guidato di 22,88-23,12 $, 2 fonti: comunicato alla SEC del 19/11, Quartr; consenso analisti dopo i conti DISCORDANTE: 356,83 $, 35 analisti (stockanalysis) / 336,05 $, 21 analisti (TipRanks) = +24/+31%: il +50% è sostenuto solo dai più ottimisti (target massimo 732 $, dato dell'11/11, 1 fonte) ed è un'ipotesi su 2-3 anni). Minimo 5 anni 252,84 $ intraday di giugno 2026 (2 fonti per il livello: Fox Business, FinancialContent; in euro 221,20 € il 22/06 su finanzen.net e 224,80 € il 23/06 a Stoccarda su boerse.de; giorno esatto in dollari non verificato); i minimi annui 2021-2025 sono tutti sopra ~346 $ (macrotrends; Trading Economics ad aprile 2026: 'minimo da maggio 2022'). Controllo 29/11 (domenica, vale la seduta corta di venerdì 27/11, chiusura alle 13:00 di New York): Nasdaq 271,94 $ (+0,08% su 271,72 $; seduta 271,22-278,00 $, volume 1,67 mln contro una media di 3,29 mln) (2 fonti: Fox Business, FinancialContent; stockanalysis coerente). Prezzo rif. 248,19 € = convertito al cambio BCE del 27/11 (1,0957; 2 fonti: BCE, Banca d'Italia); Stoccarda 248,70 € (boerse.de), Xetra 252,70 € (finanzen.net). Prezzo a +7,6% dal minimo in dollari (+12,2% in euro). 1 anno -56,8% in dollari (stockanalysis) / -53,7% in euro (finanzen.net); massimo a 52 sett. 681,20 $ (2 fonti). Supporto 252,84 $ / resistenza area 310-313 $ (chiusure del 18-19/11 e media a 50 gg). Medie: 50 gg 312,49-312,87 $, 200 gg 341,65-344,03 $ (2 fonti: TipRanks, stockanalysis, 27/11): prezzo circa -13% e -21%; RSI ~30 (stockanalysis, 1 fonte). Il 20/11 -12,8% con volume 9,8 mln (circa 3 volte la media) dopo i conti: rottura ribassista con volumi; da allora laterale tra 268,86 e 289,45 $, sopra il minimo di giugno: possibile doppio minimo, NON confermato. Fondamentali: Q1 FY27 (comunicato del 19/11, FATTO CONFERMATO, 2 fonti): ricavi 4,35 mld $ (+12%), utile per azione rettificato 2,91 $ sopra le attese; guida ricavi FY27 tagliata a 23,08-23,37 mld $ (Credit Karma), utile per azione confermato; Q2 atteso +6/+7%. Attenzione: dal Q1 FY27 l'utile rettificato include i compensi in azioni, quindi non è confrontabile con le guide precedenti. Utile netto 12 mesi 4,82 mld $, flusso di cassa libero 9,05 mld $ (1 fonte: stockanalysis, coerente con la somma dei trimestri). Debito netto DISCORDANTE: 1,60 mld $ (comunicato SEC) / 2,39 mld $ (stockanalysis, perimetro diverso): sostenibile in entrambi i casi. P/E ~15,5 sugli utili passati e ~12 su quelli attesi (stockanalysis, 1 fonte); media storica del titolo non verificata. Causa del ribasso: timori che l'AI eroda TurboTax e QuickBooks e crescita in rallentamento (rischio in parte STRUTTURALE). Notizie: FATTO CONFERMATO (comunicato del 19/11): vendita di Mailchimp a Bending Spoons per circa 3,68 mld $ (3,31 mld in contanti), chiusura attesa a inizio 2027, proventi destinati ai riacquisti di azioni; Mailchimp era stata pagata ~12 mld $ nel 2021. Agosto 2026: declassamenti di JPMorgan e BofA a Neutral (1 fonte, non testata ammessa). Nessun evento grave aperto dalle fonti lette. Capitalizzazione ~72 mld $. Nuovo ingresso nella lista il 29/11.", "tv_symbol": "NASDAQ:INTU"}];
+const SNAP_N = [{"data": "2026-11-12", "titolo": "Tencent", "tipo": "ALLERTA", "semaforo": "Giallo", "sintesi": "Gli USA preparano regole che bloccano l'accesso remoto delle aziende AI cinesi ai chip avanzati. Niente ingresso prima dei conti del 18/11.", "fonti": "https://www.investing.com/news/stock-market-news/alibaba-tencent-shares-fall-on-report-us-weighs-curbs-on-remote-ai-chip-access-5020375 ; https://finance.biggo.com/news/6dcd7138-48c5-4220-96d8-3cc7bbd0b871"}, {"data": "2026-11-13", "titolo": "Stellantis", "tipo": "ALLERTA", "semaforo": "Giallo", "sintesi": "Nuovo minimo storico intraday a 3,497 €. L'AD prevede forti aumenti dei costi di materie prime e chip nel 2027-28.", "fonti": "https://askanews.it/2026/11/12/stellantis-6-a-wall-street-tocca-nuovo-minimo-storico/ ; https://it.investing.com/news/stock-market-news/stellantis-ad-in-20272028-impatto-inflazione-su-materie-primechipin-mld-euro-3646335 ; https://www.borsaitaliana.it/borsa/azioni/dati-completi.html?isin=NL00150001Q9&mic=MTAA&lang=it"}, {"data": "2026-11-14", "titolo": "Stellantis", "tipo": "ALLERTA", "semaforo": "Giallo", "sintesi": "Seconda seduta con minimo sotto 3,5015 €. Il Canada notifica l'inadempienza su Brampton; posizioni corte al 9,6% del capitale.", "fonti": "https://www.borsaitaliana.it/borsa/azioni/dati-completi.html?isin=NL00150001Q9&mic=MTAA&lang=it ; https://www.milanofinanza.it/news/stellantis-tocca-nuovi-minimi-in-borsa-i-fondi-ribassisti-hanno-in-mano-il-9-6-del-capitale-202611131152584670 ; https://www.milanofinanza.it/news/stellantis-il-canada-minaccia-una-causa-da-centinaia-di-milioni-per-brampton-ultimatum-di-30-giorni-202611130824032347 ; https://www.quotidiano.net/economia/stellantis-in-borsa-titolo-al-minimo-storico-e-in-canada-il-governo-pensa-se-fare-causa-yfpq7ym0"}, {"data": "2026-11-14", "titolo": "BFF Bank", "tipo": "ALLERTA", "semaforo": "Rosso", "sintesi": "Rimbalzo del 7% su un'indiscrezione di cordata italiana alternativa a Cerberus. Esclusiva con Cerberus prorogata a fine novembre.", "fonti": "https://www.borsaitaliana.it/borsa/azioni/scheda/IT0005244402-MTAA.html?lang=it ; https://www.milanofinanza.it/news/bff-bank-rimbalza-in-borsa-dopo-30-in-una-settimana-ma-gli-analisti-restano-cauti-202611131218328309 ; https://www.money.it/bff-bank-partita-aperta-tra-cerberus-e-cordata-italiana-cosa-cambia-per-azioni-e-conti-deposito"}, {"data": "2026-11-16", "titolo": "Mercedes-Benz Group", "tipo": "ALLERTA", "semaforo": "Giallo", "sintesi": "Fermati i nuovi investimenti nei siti tedeschi; valutate chiusure di stabilimenti.", "fonti": "https://finance.yahoo.com/markets/stocks/articles/mercedes-benz-freezes-german-investment-105410265.html ; https://www.euronews.com/2026/11/12/mercedes-benz-halts-new-investment-in-german-plants-considers-closures ; https://www.finanzen.net/aktien/mercedes-benz-aktie"}, {"data": "2026-11-17", "titolo": "Stellantis", "tipo": "ALLERTA", "semaforo": "Rosso", "sintesi": "Tesi rotta: chiusura a 3,38 €, sotto il vecchio minimo storico. Pesano vendite allo scoperto e la causa di Brampton.", "fonti": "https://www.borsaitaliana.it/borsa/azioni/scheda/NL00150001Q9-MTAA.html?lang=it ; https://www.money.it/stellantis-rompe-supporto-3-50-euro-minimi-anno-16-11-2026 ; https://askanews.it/2026/11/16/stellantis-sotto-10-mld-in-borsa-il-nodo-quote-banche-usa/ ; https://www.milanofinanza.it/news/stellantis-tre-grandi-banche-usa-esposte-per-quasi-il-17-del-capitale-morgan-stanley-dichiara-il-6-9-202611161102386487"}, {"data": "2026-11-17", "titolo": "Nvidia", "tipo": "ALLERTA", "semaforo": "Rosso", "sintesi": "Norma USA contro l'accesso remoto ai chip AI avanzati: tesi rotta, nessun ingresso.", "fonti": "https://www.investing.com/news/economy-news/us-issues-rule-to-protect-advanced-ai-chips-from-being-accessed-remotely-5029988 ; https://techcrunch.com/2026/11/16/us-tightens-ai-chip-export-controls-to-deter-chinese-companies-from-accessing-compute-remotely/ ; https://www.bloomberg.com/news/articles/2026-11-16/us-moves-to-limit-remote-access-to-advanced-ai-chips ; https://stockanalysis.com/stocks/nvda/history/"}, {"data": "2026-11-18", "titolo": "Nvidia", "tipo": "ALLERTA", "semaforo": "Rosso", "sintesi": "Conti Q3: ricavi +103%. Indiscrezione WSJ su un'indagine SEC, non confermata.", "fonti": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027 ; https://techcrunch.com/2026/11/17/sec-reportedly-investigating-nvidia-amid-huang-exit/ ; https://stockanalysis.com/stocks/nvda/ ; https://www.onvista.de/aktien/NVIDIA-Aktie-US67066G1040"}, {"data": "2026-11-18", "titolo": "Nike", "tipo": "ALLERTA", "semaforo": "Giallo", "sintesi": "Investor Day senza obiettivi numerici per il FY28: titolo -6,3% con volumi doppi.", "fonti": "https://www.sec.gov/Archives/edgar/data/0000320187/000032018726000207/q2fy27exhibit991investorday.htm ; https://www.fool.com/coverage/stock-market-today/2026/11/17/stock-market-today-nov-17-nike-shares-fall-63-after-investor-day-turnaround-plan-draws-scrutiny/ ; https://www.onvista.de/aktien/Nike-Aktie-US6541061031"}, {"data": "2026-11-18", "titolo": "BFF Bank", "tipo": "ALLERTA", "semaforo": "Rosso", "sintesi": "Calo del 9,9% in una seduta, vicino al minimo dell'anno; causa non trovata nelle fonti ammesse.", "fonti": "https://www.borsaitaliana.it/borsa/azioni/scheda/IT0005244402-MTAA.html?lang=it ; https://www.money.it/piazza-affari-chiude-in-calo-ftse-mib-17-11-2026 ; https://www.milanofinanza.it/quotazioni/dettaglio/bff-bank-2ae10a9"}, {"data": "2026-11-18", "titolo": "LVMH", "tipo": "ALLERTA", "semaforo": "Giallo", "sintesi": "Chiusura sotto 400 € con il ribasso del lusso: la tenuta richiesta dal trigger è saltata.", "fonti": "https://www.onvista.de/aktien/LVMH-Aktie-FR0000121014 ; https://www.tradingsat.com/cac-40-FR0003500008/actualites/cac-40-plombe-par-les-inquietudes-autour-de-nvidia-et-le-recul-du-luxe-le-cac-40-cloture-en-forte-baisse-1173960.html"}, {"data": "2026-11-18", "titolo": "Fidelity National Information Services (FIS)", "tipo": "ALLERTA", "semaforo": "Giallo", "sintesi": "Nuovo minimo a 5 anni intraday; chiusura da verificare.", "fonti": "https://www.thecerbatgem.com/2026/11/17/fidelity-national-information-services-nysefis-hits-new-1-year-low-heres-what-happened.html ; https://www.foxbusiness.com/quote?stockTicker=fis ; https://www.investing.com/news/company-news/fidelity-national-information-services-stock-hits-52week-low-at-2793-93CH-5033369"}, {"data": "2026-11-19", "titolo": "Volkswagen (privilegiate)", "tipo": "ALLERTA", "semaforo": "Rosso", "sintesi": "Tesi rotta: chiusura a 65,28 €, nuovo minimo a 10 anni.", "fonti": "https://www.onvista.de/aktien/historische-kurse/Volkswagen-VZ-Aktie-DE0007664039 ; https://www.wallstreet-online.de/aktien/volkswagen-vz-aktie ; https://aktiencheck.de/artikel/volkswagen-aktie-prognose-neues-jahrestief-bei-65-euro-analysten-sehen-im"}, {"data": "2026-11-19", "titolo": "Mercedes-Benz Group", "tipo": "ALLERTA", "semaforo": "Giallo", "sintesi": "Nuovo minimo a 5 anni intraday; la chiusura resta appena sopra 38,89 €.", "fonti": "https://www.finanzen.net/aktien/mercedes-benz-aktie ; https://www.boerse.de/aktien/Mercedes-Benz-Group-ex-Daimler-Aktie/DE0007100000 ; https://www.onvista.de/aktien/Mercedes-Benz-Group-Aktie-DE0007100000 ; https://www.finanzen.ch/nachrichten/aktien/mercedes-benz-aktie-kursbewegung-18-11-2026-1031803631"}, {"data": "2026-11-19", "titolo": "Fidelity National Information Services (FIS)", "tipo": "ALLERTA", "semaforo": "Giallo", "sintesi": "Chiusure discordanti tra le fonti: riga non aggiornata, da ricontrollare.", "fonti": "https://www.onvista.de/aktien/historische-kurse/Fidelity-National-Information-Services-Aktie-US31620M1062 ; https://www.foxbusiness.com/quote?stockTicker=FIS ; https://www.marketbeat.com/instant-alerts/price-fidelity-national-information-services-nyse-fis-hits-new-1-year-low-heres-what-happened-2026-11-17/"}, {"data": "2026-11-20", "titolo": "Mercedes-Benz Group", "tipo": "ALLERTA", "semaforo": "Rosso", "sintesi": "Tesi rotta: chiusura a 38,27 €, sotto il minimo di riferimento 38,89 €.", "fonti": "https://www.finanzen.net/aktien/mercedes-benz-aktie ; https://www.wallstreet-online.de/aktien/mercedes-benz-group-aktie ; https://www.boerse.de/aktien/Mercedes-Benz-Group-ex-Daimler-Aktie/DE0007100000 ; https://www.onvista.de/aktien/Mercedes-Benz-Group-Aktie-DE0007100000"}, {"data": "2026-11-20", "titolo": "Fidelity National Information Services (FIS)", "tipo": "ALLERTA", "semaforo": "Rosso", "sintesi": "Tesi rotta dal 17/11, confermata da 2 fonti; nuovo minimo a 10 anni.", "fonti": "https://www.onvista.de/aktien/historische-kurse/Fidelity-National-Information-Services-Aktie-US31620M1062 ; https://markets.financialcontent.com/wss/quote?Symbol=321%3A1873824 ; https://www.foxbusiness.com/quote?stockTicker=FIS"}, {"data": "2026-11-20", "titolo": "BFF Bank", "tipo": "ALLERTA", "semaforo": "Rosso", "sintesi": "Calo del 7,2%, nuovo minimo dell'anno. Restano aperte l'esclusiva Cerberus e l'ipotesi di cordata italiana.", "fonti": "https://www.borsaitaliana.it/borsa/azioni/scheda/IT0005244402-MTAA.html?lang=it ; https://www.borsaitaliana.it/borsa/notizie/teleborsa/finanza/chiusura-in-ribasso-per-i-mercati-europei-a-milano-brilla-saipem-dopo-i-conti-9_2026-11-19_TLB-BIT.html"}, {"data": "2026-11-20", "titolo": "Novo Nordisk", "tipo": "ALLERTA", "semaforo": "Giallo", "sintesi": "Prezzo rientrato entro il 20% dal minimo a 52 settimane; manca la guidance 2027 del 3 febbraio.", "fonti": "https://www.boerse.de/aktien/Novo-Nordisk-Aktie/DK0062498333 ; https://www.finanzen.net/aktien/novo_nordisk-aktie"}, {"data": "2026-11-20", "titolo": "Adobe", "tipo": "ALLERTA", "semaforo": "Giallo", "sintesi": "Prezzo rientrato entro il 20% dal minimo a 52 settimane; servono i conti del 9 dicembre.", "fonti": "https://www.foxbusiness.com/quote?stockTicker=ADBE ; https://www.finanzen.net/aktien/adobe-aktie"}, {"data": "2026-11-21", "titolo": "Nvidia", "tipo": "ALLERTA", "semaforo": "Rosso", "sintesi": "Crollo del 14% su indiscrezione Reuters di un esame SEC sulla contabilità.", "fonti": "https://www.foxbusiness.com/quote?stockTicker=NVDA ; https://www.onvista.de/aktien/NVIDIA-Aktie-US67066G1040 ; https://stockanalysis.com/stocks/nvda/history/ ; https://www.fool.com/investing/2026/11/20/nvidia-stock-plunge-wipes-out-nearly-usd500-billion-in-one-day-as-sec-reportedly-probes-its-accounting/ ; https://finance.yahoo.com/markets/stocks/articles/stock-market-today-nov-20-215502847.html"}, {"data": "2026-11-21", "titolo": "LVMH", "tipo": "ALLERTA", "semaforo": "Rosso", "sintesi": "Tesi rotta: quarta chiusura di fila sotto 400 €, a +1,7% dal minimo a 5 anni.", "fonti": "https://www.abcbourse.com/cotation/MCp ; https://www.onvista.de/aktien/LVMH-Aktie-FR0000121014 ; https://www.finanzen.net/aktien/lvmh-aktie"}, {"data": "2026-11-24", "titolo": "Nvidia", "tipo": "ALLERTA", "semaforo": "Rosso", "sintesi": "Rialzo del 31%: Jensen Huang reintegrato CEO. Restano la restrizione all'export e le indiscrezioni SEC.", "fonti": "https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000090/nov23pressrelease.htm ; https://stockanalysis.com/stocks/nvda/history/ ; https://www.foxbusiness.com/quote?stockTicker=NVDA ; https://finance.yahoo.com/technology/article/nvidia-stock-has-best-day-since-may-2003-gaining-nearly-1t-in-market-cap-after-jensen-huang-is-reinstated-as-ceo-212735744.html ; https://www.bancaditalia.it/compiti/operazioni-cambi/cambio/cambi_rif_20261123"}, {"data": "2026-11-27", "titolo": "Stellantis", "tipo": "ALLERTA", "semaforo": "Rosso", "sintesi": "Rialzo dell'8,8% su uno studio JPMorgan sul settore auto: prima chiusura sopra 3,50 € dal 13/11.", "fonti": "https://www.borsaitaliana.it/borsa/azioni/dati-completi.html?isin=NL00150001Q9&mic=MTAA&lang=it ; https://www.onvista.de/aktien/Stellantis-Aktie-NL00150001Q9 ; https://www.ansa.it/sito/notizie/topnews/2026/11/26/borsa-milano-accelera-26-balzo-di-stellantis-prysmian-ed-stm_c7b969a1-d001-4488-bf6d-d035c014606c.html"}, {"data": "2026-11-28", "titolo": "Adyen", "tipo": "ALLERTA", "semaforo": "Giallo", "sintesi": "Chiusura sopra la media a 50 giorni, ma con volumi sotto la media: manca la conferma per entrare.", "fonti": "https://www.onvista.de/aktien/historische-kurse/Adyen-Aktie-NL0012969182 ; https://www.boerse.de/aktien/Adyen-Aktie/NL0012969182"}];
 const SNAP_DATE = "30/11/2026";
-let WL = SNAP, live = false, liveAt = null, filtro = "attivi";
-const ids = ["nome","P","M","Y","F","T","TA","S50","V","R","RS","MK","D","NG","SL","C","RP","NS"];
+const CAPITALE = 500;
+
+let W = SNAP_W, N = SNAP_N, live = false, syncAt = null, filtroE = "attivi", demo = false;
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const num = id => { const v = String($(id).value).trim().replace(/\./g, m => m).replace(",", "."); if (v === "") return null; const n = Number(v); return Number.isFinite(n) ? n : null; };
-const eur = (n, d = 2) => n == null ? "—" : n.toLocaleString("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d });
-const pct = n => n == null ? "—" : (n >= 0 ? "+" : "") + (n * 100).toLocaleString("it-IT", { maximumFractionDigits: 1 }) + "%";
-const DEF = { C: "500", RP: "5", NS: "0" };
-const ADYEN = { nome: "Adyen", P: "868,40", M: "634,40", Y: "1336", F: "4", T: "1310", TA: "1343", S50: "874,15", V: "0,6", R: "52", RS: "si", MK: "si", D: "75", NG: "no", SL: "774,30", C: "500", RP: "5", NS: "0", ecc: true };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const n = v => v == null || v === "" ? null : (Number.isFinite(Number(v)) ? Number(v) : null);
+const eur = (v, d) => v == null ? "—" : Number(v).toLocaleString("it-IT", { minimumFractionDigits: d ?? (Math.abs(v) < 10 ? 3 : 2), maximumFractionDigits: d ?? (Math.abs(v) < 10 ? 3 : 2) }) + " €";
+const pct = v => v == null ? "—" : (v >= 0 ? "+" : "") + (v * 100).toLocaleString("it-IT", { maximumFractionDigits: 1 }) + "%";
+const dIt = s => { if (!s) return ""; const p = String(s).slice(0, 10).split("-"); return p.length === 3 ? p[2] + "/" + p[1] : String(s); };
+const semK = s => ({ Verde: "go", Giallo: "wait", Rosso: "stop" }[s] || "na");
+const rank = s => ({ Verde: 0, Giallo: 1, Rosso: 2 }[s] ?? 3);
+const inPtf = r => /portafoglio/i.test(r.stato || "");
+const light = s => `<div class="light l-${semK(s)}"><i></i></div>`;
+const domain = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return "fonte"; } };
+const newsOf = t => N.filter(x => x.titolo === t).sort((a, b) => String(b.data).localeCompare(String(a.data)));
 
-function load(obj) { ids.forEach(k => $(k).value = obj[k] ?? DEF[k] ?? ""); $("ecc").checked = !!obj.ecc; calc(); }
-function state() { const o = {}; ids.forEach(k => o[k] = $(k).value); o.ecc = $("ecc").checked; return o; }
-function save() { try { localStorage.setItem("su-form", JSON.stringify(state())); } catch (e) {} }
-
-function calc() {
-  const P = num("P"), M = num("M"), Y = num("Y"), F = num("F"), T = num("T"), TA = num("TA"), S50 = num("S50"),
-        V = num("V"), R = num("R"), D = num("D"), SL = num("SL"), C = num("C"), RP = num("RP"), NS = num("NS");
-  const RS = $("RS").value, MK = $("MK").value, NG = $("NG").value, ecc = $("ecc").checked;
-  const c = [];
-  const add = (st, txt, det, org, hard, timing) => c.push({ st, txt, det, org, hard, timing });
-  const has = (...a) => a.every(x => x != null);
-  if (ecc) add("warn", "Minimi: eccezione dichiarata", "regola dei minimi saltata per scelta", "SEN");
-  else {
-    add(has(P, M) ? (P <= 1.2 * M ? "ok" : "no") : "na", "Entro il 20% dal minimo a 5 anni", has(P, M) ? pct(P / M - 1) + " dal minimo" : "manca il minimo", "SEN", true);
-    add(has(P, Y) ? (P < Y ? "ok" : "no") : "na", "Più basso di 12 mesi fa", has(P, Y) ? pct(P / Y - 1) + " in un anno" : "manca il prezzo di 12 mesi fa", "SEN", true);
-  }
-  add(F == null ? "na" : F >= 4 ? "ok" : "no", "Fondamentale almeno 4/5", F == null ? "manca il voto" : "voto " + F, "SEN", true);
-  const up = has(P, T) ? T / P - 1 : null;
-  add(up == null ? "na" : up >= 0.5 ? "ok" : "no", "Obiettivo almeno +50%", up == null ? "manca l'obiettivo" : pct(up), "SEN", true);
-  if (has(T, TA)) add(T <= TA ? "ok" : "warn", T <= TA ? "Obiettivo entro il target degli analisti" : "Obiettivo ambizioso", "analisti " + eur(TA), "SV");
-  add(has(P, S50, V) ? (P > S50 && V >= 1.5 ? "ok" : "no") : "na", "Uscita dalla base con volumi", has(P, S50, V) ? (P > S50 ? "sopra la media 50 gg" : "sotto la media 50 gg") + " · volume " + eur(V, 1) + "×" : "mancano media o volume", "SV", false, true);
-  add(R == null ? "na" : R < 70 ? "ok" : "no", "RSI sotto 70", R == null ? "manca l'RSI" : "RSI " + R, "SV", false, true);
-  add(RS === "" ? "na" : RS === "si" ? "ok" : "no", "Meglio del suo indice", RS === "" ? "da verificare" : "", "SV", false, true);
-  add(MK === "" ? "na" : MK === "si" ? "ok" : "warn", MK === "no" ? "Mercato debole: importo dimezzato" : "Mercato in salita", MK === "" ? "da verificare" : "", "SV");
-  add(D == null ? "na" : D > 21 ? "ok" : "no", "Nessuna trimestrale entro 3 settimane", D == null ? "data dei conti mancante" : D + " giorni", "SV", false, true);
-  add(NG === "" ? "na" : NG === "no" ? "ok" : "no", "Nessuna notizia grave aperta", NG === "" ? "da verificare" : "", "SEN", true);
-  const dist = has(P, SL) && SL < P ? (P - SL) / P : null;
-  add(has(P, SL) ? (dist != null && dist <= 0.15 ? "ok" : "no") : "na", "Stop entro il 15%", has(P, SL) ? (dist == null ? "stop sopra il prezzo" : pct(-dist)) : "manca lo stop", "NUOVA", true);
-  const rr = dist != null && up != null ? up / dist : null;
-  add(rr == null ? "na" : rr >= 3 ? "ok" : rr >= 2.3 ? "warn" : "no", "Rischio/rendimento almeno 3", rr == null ? "" : eur(rr, 1) + " a 1", "SV", rr != null && rr < 2.3);
-  let imp = null;
-  if (dist != null && has(C, RP)) {
-    imp = Math.min(250, (RP / 100) * C / dist, C);
-    if (MK === "no") imp = imp / 2;
-  }
-  add(imp == null ? "na" : imp >= 100 ? "ok" : "no", "Importo tra 100 e 250 €", imp == null ? "" : eur(imp, 0) + " €", "SEN", true);
-  add(NS == null ? "na" : NS < 2 ? "ok" : "no", "Al massimo 2 per settore", NS == null ? "" : NS + " già in portafoglio", "SV", true);
-
-  let v = ["Dati mancanti", "Compila i campi grigi", "var(--na)"];
-  if (c.some(x => x.hard && x.st === "no")) v = ["Rosso", "Non rientra nelle regole", "var(--stop)"];
-  else if (c.some(x => x.timing && x.st === "no") || c.some(x => x.st === "warn" && x.txt.startsWith("Rischio"))) v = ["Giallo", "Titolo valido, momento non ancora", "var(--wait)"];
-  else if (!c.some(x => x.st === "na")) v = ["Verde", "Tutte le regole rispettate", "var(--go)"];
-  $("vt").textContent = v[0]; $("vs").textContent = v[1];
-  $("lamp").style.background = v[2]; $("lamp").style.boxShadow = "0 0 0 6px color-mix(in srgb," + v[2] + " 25%,transparent)";
-  $("n-imp").textContent = imp == null ? "—" : eur(imp, 0) + " €";
-  $("n-rr").textContent = rr == null ? "—" : eur(rr, 1) + " a 1";
-  $("n-loss").textContent = imp == null ? "—" : "−" + eur(imp * dist + 2, 0) + " €";
-  $("n-gain").textContent = imp == null || up == null ? "—" : "+" + eur(imp * up - 2, 0) + " €";
-  const mark = { ok: "✓", no: "✕", warn: "!", na: "?" };
-  $("checks").innerHTML = c.map(x => `<li class="${x.st}"><i>${mark[x.st]}</i><span>${esc(x.txt)}${x.det ? `<small>${esc(x.det)}</small>` : ""}</span><em>${esc(x.org)}</em></li>`).join("");
-  draw();
-  save();
+/* ---------- Entrata ---------- */
+function renderEntrata() {
+  const att = W.filter(r => !inPtf(r) && r.stato !== "Scartato");
+  const c = { Verde: 0, Giallo: 0, Rosso: 0 }; att.forEach(r => { if (c[r.semaforo] != null) c[r.semaforo]++; });
+  $("counts").innerHTML = `<div class="count c-go"><b>${c.Verde}</b><span>Verdi<br>entra</span></div><div class="count c-wait"><b>${c.Giallo}</b><span>Gialli<br>aspetta</span></div><div class="count c-stop"><b>${c.Rosso}</b><span>Rossi<br>no</span></div>`;
+  const rows = (filtroE === "attivi" ? att : W.filter(r => r.stato === "Scartato"))
+    .slice().sort((a, b) => rank(a.semaforo) - rank(b.semaforo) || (a.stato === "Candidato" ? -1 : 0) - (b.stato === "Candidato" ? -1 : 0));
+  $("listE").innerHTML = rows.map(r => {
+    const last = newsOf(r.titolo)[0];
+    const sub = last ? `${dIt(last.data)} · ${last.sintesi}` : (r.trigger_ingresso || "");
+    const chip = r.stato === "Candidato" ? "ch-go" : r.stato === "Scartato" ? "ch-na" : "ch-wait";
+    return `<button class="item" data-t="${esc(r.titolo)}">${light(r.semaforo)}<div><h3>${esc(r.titolo)}</h3><p>${esc(sub)}</p></div><div class="right"><div class="price">${eur(n(r.prezzo))}</div><span class="chip ${chip}">${esc(r.stato)}</span></div></button>`;
+  }).join("") || `<div class="empty"><b>Nessun titolo</b>La Sentinella non ha titoli in questa lista.</div>`;
 }
 
-const svg = $("ladder");
-function draw() {
-  const W = svg.clientWidth, H = svg.clientHeight;
-  if (!W) return;
-  const P = num("P"), SL = num("SL"), T = num("T"), TA = num("TA"), M = num("M");
-  const pts = [["Stop", SL, "var(--stop)", 0], ["Prezzo", P, "var(--ink)", 0], ["Obiettivo", T, "var(--go)", 0],
-               ["Analisti", TA, "var(--sky)", 1], ["Min. 5 anni", M, "var(--mute)", 1]].filter(p => p[1] != null);
-  if (!P || pts.length < 2) { svg.innerHTML = `<text x="0" y="${H / 2}" fill="var(--mute)">Inserisci prezzo, stop e obiettivo per vedere la scala</text>`; return; }
-  const lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1]));
-  const pad = 12, x = v => pad + (v - lo) / ((hi - lo) || 1) * (W - 2 * pad), y = H / 2;
-  let s = `<line x1="${pad}" x2="${W - pad}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="2"/>`;
-  if (SL != null && SL < P) s += `<rect x="${x(SL)}" y="${y - 9}" width="${x(P) - x(SL)}" height="18" fill="var(--stop)" opacity=".85" rx="3"/>`;
-  if (T != null && T > P) s += `<rect x="${x(P)}" y="${y - 9}" width="${x(T) - x(P)}" height="18" fill="var(--go)" opacity=".85" rx="3"/>`;
-  const placed = [[], []];
-  pts.sort((a, b) => a[1] - b[1]).forEach(([n, v, col, side]) => {
-    const px = x(v), short = W < 520;
-    const label = `${short && n === "Min. 5 anni" ? "Min. 5a" : n} ${eur(v, v < 10 ? 2 : 0)}`;
-    const w = label.length * 7;
-    let lvl = 0; while (placed[side].some(q => q.lvl === lvl && Math.abs(q.x - px) < (q.w + w) / 2 + 6)) lvl++;
-    placed[side].push({ x: px, w, lvl });
-    const ty = side === 0 ? y - 22 - lvl * 18 : y + 34 + lvl * 18;
-    const anchor = px < w / 2 ? "start" : px > W - w / 2 ? "end" : "middle";
-    s += `<line x1="${px}" x2="${px}" y1="${y - 12}" y2="${y + 12}" stroke="${col}" stroke-width="2"/>`;
-    s += `<text x="${px}" y="${ty}" text-anchor="${anchor}">${esc(label)}</text>`;
+/* ---------- Portafoglio ---------- */
+const COLORS = ["#1d4ed8", "#16a34a", "#d99a00", "#9333ea", "#0891b2", "#dc2626", "#64748b", "#db2777"];
+function posizioni() {
+  let rows = W.filter(inPtf).map(r => ({ ...r }));
+  if (!rows.length && demo) {
+    const g = t => W.find(x => x.titolo === t) || {};
+    rows = [
+      { ...g("Nike"), stato: "In portafoglio", carico: 31.0, importo: 200, stop: 28.4, obiettivo: 46.5, data_acquisto: "2026-10-15" },
+      { ...g("Adyen"), stato: "In portafoglio", carico: 820, importo: 205, stop: 774.3, obiettivo: 1230, data_acquisto: "2026-11-03" }
+    ];
+  }
+  return rows.map(r => {
+    const P = n(r.prezzo), Cc = n(r.carico);
+    let q = n(r.quantita); const imp = n(r.importo) ?? (q != null && Cc ? q * Cc : null);
+    if (q == null && imp != null && Cc) q = imp / Cc;
+    const val = q != null && P != null ? q * P : null;
+    const tgt = n(r.obiettivo) ?? (Cc ? Cc * 1.5 : null), st = n(r.stop);
+    let exit = r.semaforo || "Verde", why = "Tesi valida: tieni";
+    if (P != null && tgt != null && P >= tgt) { exit = "Rosso"; why = "Obiettivo raggiunto: valuta l'uscita"; }
+    else if (P != null && st != null && P <= st) { exit = "Rosso"; why = "Sotto lo stop: tesi rotta, esci"; }
+    else if (r.semaforo === "Rosso") { exit = "Rosso"; why = "La Sentinella segnala uscita"; }
+    else if (P != null && st != null && P <= st * 1.05) { exit = "Giallo"; why = "A meno del 5% dallo stop"; }
+    else if (r.semaforo === "Giallo") { exit = "Giallo"; why = "Allerta della Sentinella"; }
+    else exit = "Verde";
+    return { r, P, Cc, q, imp, val, tgt, st, exit, why, pl: val != null && imp != null ? val - imp : null };
   });
-  svg.innerHTML = s;
 }
-const ro = new ResizeObserver(draw); ro.observe(svg);
+function renderPtf() {
+  const ps = posizioni();
+  if (!ps.length) {
+    $("ptf").innerHTML = `<div class="empty" style="margin-top:8px"><b>Nessun titolo in portafoglio</b>Quando compri, segna il titolo «In portafoglio» nel foglio Sentinella con prezzo di carico e importo (oppure dimmelo in chat). Qui vedrai il semaforo di uscita di ogni posizione.<div style="margin-top:14px"><button class="btn" type="button" id="demoOn">Mostra un esempio</button></div></div>`;
+    $("demoOn").onclick = () => { demo = true; renderPtf(); };
+    return;
+  }
+  const inv = ps.reduce((s, p) => s + (p.imp || 0), 0), val = ps.reduce((s, p) => s + (p.val ?? p.imp ?? 0), 0), pl = val - inv;
+  const liq = Math.max(0, CAPITALE - inv);
+  let html = demo && !W.some(inPtf) ? `<div class="demo">Esempio con due posizioni inventate, non reali. <a href="#" id="demoOff">Nascondi</a></div>` : "";
+  html += `<div class="kpis" style="margin-top:6px">
+    <div class="kpi"><small>Valore</small><strong>${eur(val, 2)}</strong></div>
+    <div class="kpi"><small>Risultato</small><strong class="${pl >= 0 ? "pos" : "neg"}">${pl >= 0 ? "+" : ""}${eur(pl, 2)}</strong></div>
+    <div class="kpi"><small>Investito</small><strong>${eur(inv, 2)}</strong></div>
+    <div class="kpi"><small>Rendimento</small><strong class="${pl >= 0 ? "pos" : "neg"}">${pct(inv ? pl / inv : null)}</strong></div></div>`;
+  const parts = ps.map((p, i) => ({ t: p.r.titolo, v: p.val ?? p.imp ?? 0, c: COLORS[i % COLORS.length] })).concat(liq > 0 ? [{ t: "Liquidità", v: liq, c: "#d0d5dd" }] : []);
+  const tot = parts.reduce((s, x) => s + x.v, 0) || 1;
+  html += `<div class="box"><h4>Composizione su ${eur(CAPITALE, 0)} di capitale</h4><div class="alloc">${parts.map(x => `<span style="width:${x.v / tot * 100}%;background:${x.c}"></span>`).join("")}</div><div class="legend">${parts.map(x => `<span><i style="background:${x.c}"></i>${esc(x.t)} ${Math.round(x.v / tot * 100)}%</span>`).join("")}</div></div>`;
+  html += `<h2>Semafori di uscita</h2><div class="list">` + ps.sort((a, b) => rank(b.exit) - rank(a.exit)).map(p => {
+    const g = p.Cc && p.P ? p.P / p.Cc - 1 : null;
+    let lad = "";
+    if (p.st != null && p.tgt != null && p.P != null && p.tgt > p.st) {
+      const x = Math.max(0, Math.min(100, (p.P - p.st) / (p.tgt - p.st) * 100));
+      lad = `<div class="ladder"><i style="left:${x}%"></i></div><div class="ladder-lab"><span>Stop ${eur(p.st)}</span><span>Obiettivo ${eur(p.tgt)}</span></div>`;
+    }
+    return `<button class="item" data-t="${esc(p.r.titolo)}">${light(p.exit)}<div><h3>${esc(p.r.titolo)}</h3><p>${esc(p.why)}</p></div><div class="right"><div class="price ${g >= 0 ? "pos" : "neg"}">${pct(g)}</div><span class="chip ch-${semK(p.exit)}">${p.pl == null ? "—" : (p.pl >= 0 ? "+" : "") + eur(p.pl, 2)}</span></div>${lad}</button>`;
+  }).join("") + `</div><p class="muted">Prezzi verificati dalla Sentinella; il risultato è al lordo delle commissioni (1 € per ordine).</p>`;
+  $("ptf").innerHTML = html;
+  const off = $("demoOff"); if (off) off.onclick = e => { e.preventDefault(); demo = false; renderPtf(); };
+}
 
-function renderPick() {
-  $("pick").innerHTML = `<option value="">Carica un titolo dalla watchlist…</option>` +
-    WL.filter(r => r.stato !== "Scartato").map((r, i) => `<option value="${esc(r.titolo)}">${esc(r.titolo)}</option>`).join("");
+/* ---------- Dettaglio titolo ---------- */
+function openTitle(t) {
+  const r = W.find(x => x.titolo === t); if (!r) return;
+  const p = posizioni().find(x => x.r.titolo === t) || null;
+  const isDemo = p && !inPtf(r);
+  const sem = p ? p.exit : r.semaforo;
+  const news = newsOf(t);
+  const gq = encodeURIComponent(t.replace(/\s*\(.*\)/, "") + " azioni");
+  let h = `<div class="hero">${light(sem)}<div><h2>${esc(r.titolo)}</h2><div class="price">${eur(n(r.prezzo))}</div><span class="muted">${esc(r.stato)} · ${p ? "semaforo di uscita" : "semaforo di entrata"} ${esc(sem || "—")} · agg. ${esc(dIt(r.aggiornato))}</span></div></div>`;
+  if (p) h += `<div class="box"><h4>La tua posizione${isDemo ? " (esempio)" : ""}</h4><p>Carico ${eur(p.Cc)} · investito ${eur(p.imp, 2)} · ${p.pl == null ? "" : `<b class="${p.pl >= 0 ? "pos" : "neg"}">${p.pl >= 0 ? "+" : ""}${eur(p.pl, 2)}</b>`}</p><p class="muted">${esc(p.why)}</p></div>`;
+  h += `<div class="box"><h4>Quando entrare</h4><p>${esc(r.trigger_ingresso || "—")}</p><h4 style="margin-top:12px">Quando uscire / tesi rotta</h4><p>${esc(r.trigger_uscita || "—")}</p></div>`;
+  h += `<div class="box"><h4>Andamento</h4><div class="chart" id="chart"></div><p class="muted" style="margin:6px 0 0">Grafico di TradingView. Se non compare, apri il grafico completo.</p><div class="links" style="margin-top:8px">${r.tv_symbol ? `<a href="https://it.tradingview.com/symbols/${esc(r.tv_symbol.replace(":", "-"))}/" target="_blank" rel="noopener">Apri grafico completo</a>` : ""}</div></div>`;
+  h += `<div class="box"><h4>Notizie verificate dalla Sentinella</h4>${news.length ? `<ul class="news">${news.map(x => `<li><div class="when">${esc(dIt(x.data))} · <span class="chip ch-${semK(x.semaforo)}" style="margin:0">${esc(x.semaforo)}</span></div><div>${esc(x.sintesi)}</div><div class="src">${String(x.fonti || "").split(/\s*;\s*/).filter(u => /^https?:\/\//.test(u)).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(domain(u))}</a>`).join("")}</div></li>`).join("")}</ul>` : `<p class="muted">Nessuna allerta registrata per questo titolo.</p>`}
+    <h4 style="margin-top:14px">Altre notizie</h4><div class="links"><a href="https://news.google.com/search?q=${gq}&hl=it&gl=IT&ceid=IT:it" target="_blank" rel="noopener">Google News</a><a href="https://www.google.com/search?tbm=nws&q=${encodeURIComponent("site:ilsole24ore.com " + t.replace(/\s*\(.*\)/, ""))}" target="_blank" rel="noopener">Il Sole 24 Ore</a></div></div>`;
+  if (r.nota) h += `<div class="box"><details><summary>Analisi completa della Sentinella</summary><p>${esc(r.nota)}</p></details></div>`;
+  h += `<div class="box"><p class="muted" style="margin:0">ISIN: ${esc(r.isin || "—")}</p><div style="margin-top:10px"><button class="btn" type="button" id="toCalc">Controlla un ordine su questo titolo</button></div></div>`;
+  $("sTitle").textContent = r.titolo; $("sBody").innerHTML = h;
+  $("toCalc").onclick = () => { closeSheet(); loadCalcTitle(r.titolo); location.hash = "controllo"; };
+  $("sheet").classList.add("on"); $("sheet").setAttribute("aria-hidden", "false"); $("sheet").scrollTop = 0;
+  document.body.style.overflow = "hidden";
+  if (r.tv_symbol) mountChart($("chart"), r.tv_symbol, r.titolo);
+  history.pushState({ s: 1 }, "");
 }
-function semCol(s) { return s === "Verde" ? "var(--go)" : s === "Rosso" ? "var(--stop)" : s === "Giallo" ? "var(--wait)" : "var(--na)"; }
-function renderWL() {
-  const rows = WL.filter(r => filtro === "tutti" || r.stato !== "Scartato")
-    .sort((a, b) => ({ Verde: 0, Giallo: 1, Rosso: 2 }[a.sem] ?? 3) - ({ Verde: 0, Giallo: 1, Rosso: 2 }[b.sem] ?? 3));
-  $("wl").innerHTML = rows.map(r => `<article class="card">
-    <h3><span class="dot" style="background:${semCol(r.sem)}"></span>${esc(r.titolo)}</h3>
-    <div class="p">${r.prezzo == null ? "—" : eur(Number(r.prezzo), Number(r.prezzo) < 10 ? 3 : 2) + " €"}</div>
-    <small>${esc(r.stato)} · ${esc(r.sem)} · ${r.origine === "Tu" ? "scelto da te" : "Sentinella"}${r.agg ? " · agg. " + esc(r.agg) : ""}</small>
-    ${r.carico ? `<small>Carico ${esc(eur(Number(r.carico)))} € · ${esc(pct(Number(r.prezzo) / Number(r.carico) - 1))}</small>` : ""}
-    <details><summary>Condizioni</summary><p><b>Ingresso:</b> ${esc(r.trig_in)}</p><p><b>Tesi rotta:</b> ${esc(r.trig_out)}</p><p>${esc(r.isin)}</p></details>
-    <button type="button" class="ghost" data-load="${esc(r.titolo)}">Controlla ordine</button>
-  </article>`).join("") || `<p class="note">Nessun titolo.</p>`;
-  document.querySelectorAll(".filters button").forEach(b => b.style.background = b.dataset.f === filtro ? "var(--panel)" : "");
-  $("wlsrc").textContent = live ? "Dati dal vivo dal foglio Sentinella" + (liveAt ? ", letti il " + new Date(liveAt).toLocaleString("it-IT") : "") + "."
-    : "Copia del foglio Sentinella del " + SNAP_DATE + ". Per aggiornarla, sostituisci i dati SNAP nel codice.";
-  $("stamp").textContent = live ? "Watchlist dal vivo dal foglio Sentinella." : "Watchlist: copia del " + SNAP_DATE + ".";
+function closeSheet() { $("sheet").classList.remove("on"); $("sheet").setAttribute("aria-hidden", "true"); document.body.style.overflow = ""; setTimeout(() => { if (!$("sheet").classList.contains("on")) $("sBody").innerHTML = ""; }, 300); }
+$("back").onclick = () => history.back();
+window.addEventListener("popstate", () => { if ($("sheet").classList.contains("on")) closeSheet(); });
+function mountChart(el, sym, name) {
+  el.innerHTML = `<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>`;
+  const s = document.createElement("script");
+  s.src = "https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js"; s.async = true;
+  s.innerHTML = JSON.stringify({ symbols: [[name, sym + "|12M"]], chartOnly: false, width: "100%", height: 330, locale: "it", colorTheme: "light", autosize: false, showVolume: false, showMA: false, hideDateRanges: false, hideMarketStatus: false, hideSymbolLogo: true, scalePosition: "right", scaleMode: "Normal", fontFamily: "-apple-system, BlinkMacSystemFont, sans-serif", fontSize: "10", noTimeScale: false, valuesTracking: "1", changeMode: "price-and-percent", chartType: "area", lineWidth: 2, lineType: 0, dateRanges: ["1m|30", "3m|60", "12m|1D", "60m|1W", "all|1M"] });
+  el.firstChild.appendChild(s);
 }
-function loadTitle(name) {
-  const r = WL.find(x => x.titolo === name); if (!r) return;
-  const keep = { C: $("C").value || "500", RP: $("RP").value || "5", NS: $("NS").value || "0" };
-  load({ ...keep, nome: r.titolo, P: r.prezzo == null ? "" : String(r.prezzo).replace(".", ","), ecc: r.origine === "Tu" && /ECCEZIONE/i.test(r.trig_in || "") });
-  $("exnote").textContent = "Caricati nome e prezzo dal foglio. Completa gli altri campi con i dati verificati.";
-  location.hash = "calcolatore";
-}
+document.addEventListener("click", e => { const b = e.target.closest(".item[data-t]"); if (b) openTitle(b.dataset.t); });
+$("segE").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; filtroE = b.dataset.f; [...$("segE").children].forEach(x => x.classList.toggle("on", x === b)); renderEntrata(); });
 
+/* ---------- Controllo ordine ---------- */
+const ids = ["P", "SL", "M", "Y", "T", "TA", "F", "S50", "V", "R", "D", "RS", "MK", "NG", "EC", "C", "RP", "NS"];
+const DEF = { C: "500", RP: "5", NS: "0", EC: "no" };
+const ADYEN = { pick: "Adyen", P: "868,40", SL: "774,30", M: "634,40", Y: "1336", T: "1310", TA: "1343", F: "4", S50: "874,15", V: "0,6", R: "52", D: "75", RS: "si", MK: "si", NG: "no", EC: "si", C: "500", RP: "5", NS: "0" };
+const num = id => { const v = String($(id).value).trim().replace(",", "."); if (v === "") return null; const x = Number(v); return Number.isFinite(x) ? x : null; };
+function loadForm(o) { ids.forEach(k => $(k).value = o[k] ?? DEF[k] ?? ""); $("pick").value = o.pick || ""; calc(); }
+function loadCalcTitle(t) { const r = W.find(x => x.titolo === t); if (!r) return; const keep = { C: $("C").value || "500", RP: $("RP").value || "5", NS: $("NS").value || "0" }; loadForm({ ...keep, pick: t, P: r.prezzo == null ? "" : String(r.prezzo).replace(".", ","), EC: /ECCEZIONE/i.test(r.trigger_ingresso || "") ? "si" : "no" }); $("exnote").textContent = "Prezzo caricato dalla Sentinella. Completa gli altri campi con dati verificati."; }
+function renderPick() { $("pick").innerHTML = `<option value="">Scegli un titolo…</option>` + W.filter(r => r.stato !== "Scartato").map(r => `<option>${esc(r.titolo)}</option>`).join(""); }
+function calc() {
+  const P = num("P"), SL = num("SL"), M = num("M"), Y = num("Y"), T = num("T"), TA = num("TA"), F = num("F"), S50 = num("S50"), V = num("V"), R = num("R"), D = num("D"), C = num("C"), RP = num("RP"), NS = num("NS");
+  const RS = $("RS").value, MK = $("MK").value, NG = $("NG").value, ecc = $("EC").value === "si";
+  const c = [], has = (...a) => a.every(x => x != null);
+  const add = (st, txt, det, hard, timing) => c.push({ st, txt, det, hard, timing });
+  if (ecc) add("warn", "Minimi: eccezione dichiarata", "regola dei minimi saltata per scelta");
+  else {
+    add(has(P, M) ? (P <= 1.2 * M ? "ok" : "no") : "na", "Entro il 20% dal minimo a 5 anni", has(P, M) ? pct(P / M - 1) + " dal minimo" : "manca il minimo", true);
+    add(has(P, Y) ? (P < Y ? "ok" : "no") : "na", "Più basso di 12 mesi fa", has(P, Y) ? pct(P / Y - 1) + " in un anno" : "manca il prezzo di 12 mesi fa", true);
+  }
+  add(F == null ? "na" : F >= 4 ? "ok" : "no", "Fondamentale almeno 4/5", F == null ? "manca il voto" : "voto " + F, true);
+  const up = has(P, T) ? T / P - 1 : null;
+  add(up == null ? "na" : up >= 0.5 ? "ok" : "no", "Obiettivo almeno +50%", up == null ? "manca l'obiettivo" : pct(up), true);
+  if (has(T, TA)) add(T <= TA ? "ok" : "warn", T <= TA ? "Obiettivo entro il target degli analisti" : "Obiettivo ambizioso", "analisti " + eur(TA));
+  add(NG === "" ? "na" : NG === "no" ? "ok" : "no", "Nessuna notizia grave aperta", NG === "" ? "da verificare" : "", true);
+  add(has(P, S50, V) ? (P > S50 && V >= 1.5 ? "ok" : "no") : "na", "Uscita dalla base con volumi", has(P, S50, V) ? (P > S50 ? "sopra" : "sotto") + " la media 50 gg · volume " + String(V).replace(".", ",") + "×" : "mancano media o volume", false, true);
+  add(R == null ? "na" : R < 70 ? "ok" : "no", "RSI sotto 70", R == null ? "manca l'RSI" : "RSI " + R, false, true);
+  add(RS === "" ? "na" : RS === "si" ? "ok" : "no", "Meglio del suo indice", RS === "" ? "da verificare" : "", false, true);
+  add(MK === "" ? "na" : MK === "si" ? "ok" : "warn", MK === "no" ? "Mercato debole: importo dimezzato" : "Mercato in salita", MK === "" ? "da verificare" : "");
+  add(D == null ? "na" : D > 21 ? "ok" : "no", "Nessuna trimestrale entro 3 settimane", D == null ? "data dei conti mancante" : D + " giorni", false, true);
+  const dist = has(P, SL) && SL < P ? (P - SL) / P : null;
+  add(has(P, SL) ? (dist != null && dist <= 0.15 ? "ok" : "no") : "na", "Stop entro il 15%", has(P, SL) ? (dist == null ? "stop sopra il prezzo" : pct(-dist)) : "manca lo stop", true);
+  const rr = dist != null && up != null ? up / dist : null;
+  add(rr == null ? "na" : rr >= 3 ? "ok" : rr >= 2.3 ? "warn" : "no", "Rischio/rendimento almeno 3", rr == null ? "" : rr.toLocaleString("it-IT", { maximumFractionDigits: 1 }) + " a 1", rr != null && rr < 2.3);
+  let imp = null;
+  if (dist != null && has(C, RP)) { imp = Math.min(250, (RP / 100) * C / dist, C); if (MK === "no") imp /= 2; }
+  add(imp == null ? "na" : imp >= 100 ? "ok" : "no", "Importo tra 100 e 250 €", imp == null ? "" : eur(imp, 0), true);
+  add(NS == null ? "na" : NS < 2 ? "ok" : "no", "Al massimo 2 per settore", NS == null ? "" : NS + " già in portafoglio", true);
+  let v = ["Dati mancanti", "Compila i campi vuoti", "na"];
+  if (c.some(x => x.hard && x.st === "no")) v = ["Rosso", "Non rientra nelle regole", "stop"];
+  else if (c.some(x => x.timing && x.st === "no") || c.some(x => x.st === "warn" && x.txt.startsWith("Rischio"))) v = ["Giallo", "Titolo valido, momento non ancora", "wait"];
+  else if (!c.some(x => x.st === "na")) v = ["Verde", "Tutte le regole rispettate", "go"];
+  $("vt").textContent = v[0]; $("vs").textContent = v[1]; $("vLight").className = "light l-" + v[2];
+  $("k-imp").textContent = imp == null ? "—" : eur(imp, 0);
+  $("k-rr").textContent = rr == null ? "—" : rr.toLocaleString("it-IT", { maximumFractionDigits: 1 }) + " a 1";
+  $("k-loss").textContent = imp == null ? "—" : "−" + eur(imp * dist + 2, 0);
+  $("k-gain").textContent = imp == null || up == null ? "—" : "+" + eur(imp * up - 2, 0);
+  const mark = { ok: "✓", no: "✕", warn: "!", na: "?" };
+  $("checks").innerHTML = c.map(x => `<li class="${x.st}"><i>${mark[x.st]}</i><span>${esc(x.txt)}${x.det ? `<small>${esc(x.det)}</small>` : ""}</span></li>`).join("");
+  try { localStorage.setItem("sent-form", JSON.stringify(Object.fromEntries(ids.map(k => [k, $(k).value]).concat([["pick", $("pick").value]])))); } catch (e) {}
+}
+$("f").addEventListener("input", calc);
+$("pick").addEventListener("change", e => { if (e.target.value) loadCalcTitle(e.target.value); });
+$("ex").onclick = () => { loadForm(ADYEN); $("exnote").textContent = "Esempio: Adyen al 30/11 dal foglio. RSI e forza relativa sono da verificare."; };
+$("clear").onclick = () => { loadForm({}); $("exnote").textContent = ""; };
+
+/* ---------- Navigazione e dati ---------- */
+const TITLES = { entrata: "Entrata", portafoglio: "Portafoglio", controllo: "Controllo ordine", regole: "Regole" };
 function route() {
-  const v = ["calcolatore", "watchlist", "regole"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "calcolatore";
+  const v = TITLES[location.hash.slice(1)] ? location.hash.slice(1) : "entrata";
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.v === v));
-  if (v === "calcolatore") draw();
+  $("htitle").textContent = TITLES[v]; window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);
-$("f").addEventListener("input", calc);
-$("f").addEventListener("submit", e => e.preventDefault());
-$("ex").addEventListener("click", () => { load(ADYEN); $("exnote").textContent = "I valori dell'esempio sono quelli di Adyen al 30/11 dal foglio; RSI e forza relativa sono da verificare."; });
-$("clear").addEventListener("click", () => { load({}); $("exnote").textContent = ""; });
-$("pick").addEventListener("change", e => { if (e.target.value) loadTitle(e.target.value); e.target.value = ""; });
-$("wl").addEventListener("click", e => { const b = e.target.closest("[data-load]"); if (b) loadTitle(b.dataset.load); });
-document.querySelectorAll(".filters button").forEach(b => b.addEventListener("click", () => { filtro = b.dataset.f; renderWL(); }));
+function renderAll() {
+  renderEntrata(); renderPtf(); renderPick();
+  const last = W.map(r => r.aggiornato).filter(Boolean).sort().pop();
+  $("sync").textContent = (live ? "Dati dal vivo dalla Sentinella" : "Copia del " + SNAP_DATE) + (last ? " · ultimo controllo " + dIt(last) : "");
+}
+renderAll(); route();
+let saved = null; try { saved = JSON.parse(localStorage.getItem("sent-form") || "null"); } catch (e) {}
+loadForm(saved || ADYEN); if (!saved) $("exnote").textContent = "Esempio: Adyen al 30/11 dal foglio. RSI e forza relativa sono da verificare.";
 
-let saved = null; try { saved = JSON.parse(localStorage.getItem("su-form") || "null"); } catch (e) {}
-load(saved || ADYEN);
-renderPick(); renderWL(); route();
-
-
+if (SB_URL.startsWith("https://")) {
+  const H = { headers: SB_KEY.startsWith("sb_") ? { apikey: SB_KEY } : { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY } };
+  Promise.all([
+    fetch(SB_URL + "/rest/v1/watchlist?select=*&order=ordine.asc", H).then(r => r.ok ? r.json() : null).catch(() => null),
+    fetch(SB_URL + "/rest/v1/notizie?select=*&order=data.desc", H).then(r => r.ok ? r.json() : null).catch(() => null)
+  ]).then(([w, nn]) => {
+    if (Array.isArray(w) && w.length) { W = w; live = true; }
+    if (Array.isArray(nn) && nn.length) N = nn;
+    if (live) { const pv = $("pick").value; renderAll(); if (pv) $("pick").value = pv; }
+  });
+}
 }
 </script>
 </body>
