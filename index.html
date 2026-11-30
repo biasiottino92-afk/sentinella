@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentinella Unificata</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: strumento di decisione prima dell'ordine, preciso e sobrio
+   IDEA il cartellino di controllo di un banco operativo: ogni regola spuntata prima di inviare l'ordine
+   PICTURE la scala del prezzo con stop, prezzo, obiettivo e target analisti in proporzione, rischio rosso e guadagno verde
+   COLOUR fondo blu profondo #0a2540 in entrambi i temi, cielo #8fd3ff, bianco, rosa segnale #ff5c8a; semaforo verde/giallo/rosso
+   TYPE Hanken Grotesk 300 grande per i numeri, Hanken Grotesk per il testo
+   LAYOUT laptop: dati a sinistra, verdetto e scala a destra fisso; telefono: verdetto, scala, poi i dati */
+:root{color-scheme:dark;--bg:#0a2540;--panel:#0f3157;--line:#25507e;--ink:#f4f8fc;--mute:#a9c3dd;--sky:#8fd3ff;--pink:#ff5c8a;--go:#3ddc97;--wait:#ffd166;--stop:#ff5c8a;--na:#7f97b0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--sky)}
+header{padding:20px max(4vw,16px) 0}
+h1{font-weight:700;font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.sub{color:var(--mute);margin:6px 0 0;font-size:15px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 0;border-bottom:1px solid var(--line)}
+nav a{padding:10px 14px;min-height:44px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+nav a.on{color:var(--ink);border-color:var(--sky)}
+main{padding:20px max(4vw,16px) 40px;max-width:1240px}
+.view{display:none}.view.on{display:block}
+.calc{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+.res{position:sticky;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.verdict{display:flex;align-items:center;gap:14px}
+.lamp{width:56px;height:56px;border-radius:50%;flex:none;background:var(--na);box-shadow:0 0 0 6px color-mix(in srgb,var(--na) 25%,transparent)}
+.verdict b{display:block;font-size:30px;line-height:1.05;font-weight:700}
+.verdict span{color:var(--mute);font-size:15px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin:16px 0}
+.nums div{border-top:1px solid var(--line);padding-top:6px}
+.nums small{display:block;color:var(--mute);font-size:13px}
+.nums strong{font-weight:300;font-size:clamp(24px,3vw,30px);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fig{position:relative;height:150px;margin:4px 0 8px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "Hanken Grotesk",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.checks{list-style:none;margin:8px 0 0;padding:0}
+.checks li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.checks i{font-style:normal;font-weight:700;text-align:center}
+.checks em{font-style:normal;color:var(--mute);font-size:13px;white-space:nowrap}
+.checks small{display:block;color:var(--mute);font-size:13px}
+.ok i{color:var(--go)}.no i{color:var(--stop)}.warn i{color:var(--wait)}.na i{color:var(--na)}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:12px 14px 14px;margin:0 0 14px}
+legend{font-weight:700;padding:0 6px}
+legend small{font-weight:400;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:10px 12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+input,select{font:16px "Hanken Grotesk",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+button{font:600 15px "Hanken Grotesk",sans-serif;color:var(--bg);background:var(--sky);border:0;border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+button.ghost{background:transparent;color:var(--sky);border:1px solid var(--line)}
+.tick{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}
+.tick input{width:22px;min-height:22px;height:22px}
+.note{color:var(--mute);font-size:13px;margin:6px 0 0}
+.wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(16em,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.card h3{margin:0;font-size:17px;display:flex;gap:8px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.card .p{font-weight:300;font-size:26px;white-space:nowrap}
+.card small{color:var(--mute);font-size:13px}
+.card details{font-size:14px;color:var(--mute)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.rules{columns:2 22em;column-gap:32px}
+.rules section{break-inside:avoid;margin:0 0 20px}
+.rules h2{font-size:20px;margin:0 0 6px}
+.rules ol{margin:0;padding-left:1.3em}
+.rules li{margin:0 0 6px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:0 5px;margin-right:4px;vertical-align:1px}
+.t-s{background:var(--sky);color:var(--bg)}.t-v{background:var(--pink);color:var(--bg)}.t-n{background:var(--wait);color:var(--bg)}
+.callout{border-left:3px solid var(--wait);padding:8px 12px;background:var(--panel);border-radius:0 10px 10px 0;margin:0 0 20px;max-width:70em}
+@media(max-width:860px){.calc{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}}
+@media(prefers-reduced-motion:no-preference){.lamp{transition:background .3s,box-shadow .3s}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Sentinella Unificata</h1>
+  <p class="sub" id="stamp">Selezione della Sentinella, tempi e rischio di Stock Viewer. Prima di ogni ordine.</p>
+  <nav>
+    <a href="#calcolatore" data-v="calcolatore">Controllo ordine</a>
+    <a href="#watchlist" data-v="watchlist">Watchlist</a>
+    <a href="#regole" data-v="regole">Regole</a>
+  </nav>
+</header>
+<main>
+<section class="view" id="v-calcolatore">
+  <div class="bar">
+    <select id="pick" aria-label="Carica un titolo dalla watchlist"></select>
+    <button class="ghost" id="ex" type="button">Esempio Adyen</button>
+    <button class="ghost" id="clear" type="button">Svuota</button>
+  </div>
+  <div class="calc">
+    <form id="f" autocomplete="off">
+      <fieldset><legend>Titolo</legend>
+        <div class="grid">
+          <label>Nome<input id="nome"></label>
+          <label>Prezzo attuale €<input id="P" inputmode="decimal"></label>
+          <label class="tick"><input type="checkbox" id="ecc">Eccezione dichiarata (salta la regola dei minimi)</label>
+        </div>
+      </fieldset>
+      <fieldset><legend>Selezione <small>· Sentinella</small></legend>
+        <div class="grid">
+          <label>Minimo a 5 anni<input id="M" inputmode="decimal"></label>
+          <label>Prezzo di 12 mesi fa<input id="Y" inputmode="decimal"></label>
+          <label>Voto fondamentale 0-5<input id="F" inputmode="decimal"></label>
+          <label>Obiettivo motivato<input id="T" inputmode="decimal"></label>
+          <label>Target medio analisti<input id="TA" inputmode="decimal"></label>
+        </div>
+      </fieldset>
+      <fieldset><legend>Ingresso <small>· Stock Viewer adattato</small></legend>
+        <div class="grid">
+          <label>Media a 50 giorni<input id="S50" inputmode="decimal"></label>
+          <label>Volume / media 3 mesi<input id="V" inputmode="decimal"></label>
+          <label>RSI 14 giorni<input id="R" inputmode="decimal"></label>
+          <label>Meglio del suo indice (4 sett.)<select id="RS"><option value="">Non so</option><option value="si">Sì</option><option value="no">No</option></select></label>
+          <label>Indice sopra media 30 sett.<select id="MK"><option value="">Non so</option><option value="si">Sì</option><option value="no">No</option></select></label>
+          <label>Giorni alla trimestrale<input id="D" inputmode="numeric"></label>
+          <label>Notizia grave aperta<select id="NG"><option value="">Non so</option><option value="no">No</option><option value="si">Sì</option></select></label>
+        </div>
+      </fieldset>
+      <fieldset><legend>Rischio <small>· Stock Viewer</small></legend>
+        <div class="grid">
+          <label>Livello di tesi rotta (stop)<input id="SL" inputmode="decimal"></label>
+          <label>Capitale €<input id="C" inputmode="decimal"></label>
+          <label>Perdita max per operazione %<input id="RP" inputmode="decimal"></label>
+          <label>Titoli dello stesso settore già in portafoglio<input id="NS" inputmode="numeric"></label>
+        </div>
+      </fieldset>
+      <p class="note" id="exnote">I valori dell'esempio sono quelli di Adyen al 30/11 dal foglio; RSI e forza relativa sono da verificare.</p>
+    </form>
+    <aside class="res" aria-live="polite">
+      <div class="verdict"><div class="lamp" id="lamp"></div><div><b id="vt">—</b><span id="vs"></span></div></div>
+      <div class="nums">
+        <div><small>Importo</small><strong id="n-imp">—</strong></div>
+        <div><small>Rischio / rendimento</small><strong id="n-rr">—</strong></div>
+        <div><small>Perdita allo stop</small><strong id="n-loss">—</strong></div>
+        <div><small>Guadagno all'obiettivo</small><strong id="n-gain">—</strong></div>
+      </div>
+      <div class="fig"><svg id="ladder" role="img" aria-label="Scala del prezzo"></svg></div>
+      <ul class="checks" id="checks"></ul>
+    </aside>
+  </div>
+</section>
+
+<section class="view" id="v-watchlist">
+  <div class="filters">
+    <button type="button" class="ghost" data-f="attivi">Attivi</button>
+    <button type="button" class="ghost" data-f="tutti">Tutti</button>
+  </div>
+  <div class="wl" id="wl"></div>
+  <p class="note" id="wlsrc"></p>
+</section>
+
+<section class="view" id="v-regole">
+  <div class="callout"><strong>Sul backtest.</strong> Secondo il documento di Stock Viewer, su oltre 1.200 titoli in 3 anni circa il 30% delle operazioni arriva al target e circa due terzi allo stop, e il solo segnale tecnico non ha battuto l'indice. Con il 30% di operazioni vinte si guadagna solo se il guadagno medio è almeno 2,3 volte la perdita media, costi esclusi: per questo qui il rapporto minimo è 3. Il filtro fondamentale della Sentinella non è stato ancora misurato.</div>
+  <div class="rules">
+    <section><h2>Selezione</h2><ol>
+      <li><span class="tag t-s">SEN</span>Solo azioni singole di grandi aziende solide: utili, bilancio sano, debito sostenibile.</li>
+      <li><span class="tag t-s">SEN</span>Prezzo entro il 20% dal minimo a 5 anni e più basso di 12 mesi fa. Le eccezioni sono dichiarate e scritte nel foglio.</li>
+      <li><span class="tag t-s">SEN</span>Voto fondamentale almeno 4 su 5.</li>
+      <li><span class="tag t-s">SEN</span>Obiettivo motivato almeno +50%.</li>
+      <li><span class="tag t-v">SV</span>Se l'obiettivo supera il target medio degli analisti è «ambizioso»: si entra con cautela.</li>
+    </ol></section>
+    <section><h2>Momento d'ingresso</h2><ol>
+      <li><span class="tag t-v">SV</span>Uscita dalla base: chiusura sopra la media a 50 giorni con volume almeno 1,5 volte la media a 3 mesi.</li>
+      <li><span class="tag t-v">SV</span>RSI sotto 70: niente acquisti in ipercomprato.</li>
+      <li><span class="tag t-v">SV</span>Il titolo fa meglio del suo indice nelle ultime 4 settimane.</li>
+      <li><span class="tag t-v">SV</span>Indice sotto la sua media a 30 settimane: importo dimezzato.</li>
+      <li><span class="tag t-v">SV</span>Nessuna trimestrale nelle prossime 3 settimane: altrimenti si aspetta i conti.</li>
+      <li><span class="tag t-s">SEN</span>Nessuna notizia grave aperta, da fonti ammesse.</li>
+    </ol></section>
+    <section><h2>Rischio e importo</h2><ol>
+      <li><span class="tag t-s">SEN</span>Stop al livello di tesi rotta, in chiusura. <span class="tag t-n">NUOVA</span>Distanza massima 15%: oltre, si aspetta.</li>
+      <li><span class="tag t-v">SV</span>Importo = perdita accettata ÷ distanza dello stop. Perdita accettata: 5% del capitale (25 € su 500 €).</li>
+      <li><span class="tag t-s">SEN</span>Importo tra 100 € e 250 €.</li>
+      <li><span class="tag t-v">SV</span><span class="tag t-n">NUOVA</span>Rischio/rendimento almeno 3; sotto 2,3 il piano si scarta.</li>
+      <li><span class="tag t-v">SV</span>Al massimo 2 titoli dello stesso settore.</li>
+      <li><span class="tag t-v">SV</span>Lo stop non si abbassa mai.</li>
+    </ol></section>
+    <section><h2>Uscita</h2><ol>
+      <li><span class="tag t-s">SEN</span>Obiettivo raggiunto: segnale di uscita, con il giudizio su restare o incassare.</li>
+      <li><span class="tag t-s">SEN</span>Chiusura sotto il livello di tesi rotta, figura ribassista confermata, conti in peggioramento o notizia grave confermata: uscita.</li>
+      <li><span class="tag t-s">SEN</span>Rischio non confermato: allerta gialla.</li>
+    </ol></section>
+    <section><h2>Verifica dei dati</h2><ol>
+      <li><span class="tag t-s">SEN</span>Due fonti indipendenti per ogni prezzo e livello; oltre il 2% di differenza, terza fonte o «discordante».</li>
+      <li><span class="tag t-s">SEN</span>Ingresso e uscita solo con doppia conferma; il prezzo letto su Trade Republic prevale.</li>
+      <li><span class="tag t-s">SEN</span>Prima dell'ordine confronto prezzo e ISIN in app.</li>
+    </ol></section>
+    <section><h2>Legenda</h2><p class="note" style="font-size:15px"><span class="tag t-s">SEN</span>regola della Sentinella · <span class="tag t-v">SV</span>regola di Stock Viewer · <span class="tag t-n">NUOVA</span>soglia scelta per unire i due sistemi. Il controllo giornaliero e la scansione della domenica usano ancora le regole della sola Sentinella.</p></section>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const SNAP = [{"titolo": "Stellantis", "stato": "Osservazione", "sem": "Rosso", "prezzo": 3.576, "carico": null, "trig_in": "Tenuta chiara sopra 3,50 € + conti annuali con cassa in miglioramento", "trig_out": "Chiusura sotto il minimo storico 3,5015 €; guidance tagliata; cassa in peggioramento", "isin": "STLAM / NL00150001Q9", "origine": "Tu", "agg": "2026-11-28"}, {"titolo": "Infineon", "stato": "Scartato", "sem": "Giallo", "prezzo": 51.58, "carico": null, "trig_in": "Chiusura settimanale sopra ~57 € (area medie 50/200 gg, dato del 20 ott) con tenuta dei minimi di novembre", "trig_out": "Chiusura sotto 45,76 € (minimo di chiusura 6 nov); taglio dell'outlook FY27 (ricavi ~20 mld, margine mid-20%)", "isin": "IFX / DE0006231004", "origine": "Sentinella", "agg": "2026-11-13"}, {"titolo": "STMicroelectronics", "stato": "Scartato", "sem": "Giallo", "prezzo": 42.2, "carico": null, "trig_in": "Tenuta sopra ~40 € nelle prossime settimane + conti Q4 (fine gennaio) in linea con la guida: ricavi 4,15 mld $, margine lordo 39%", "trig_out": "Chiusura sotto ~40 € (minimi di novembre) con guida Q1 2027 in calo", "isin": "STMMI / NL0000226223", "origine": "Sentinella", "agg": "2026-11-12"}, {"titolo": "LVMH", "stato": "Candidato", "sem": "Rosso", "prezzo": 400.95, "carico": null, "trig_in": "Tenuta dell'area 400-405 € (minimi di 6 anni) per alcune settimane + ricavi Q4 (25 gen 2027) con Moda e Pelletteria organico non più negativo + recupero di 440 €", "trig_out": "Chiusura netta sotto 400 €; nuovo peggioramento di Cina / Moda e Pelletteria", "isin": "MC / FR0000121014", "origine": "Tu", "agg": "2026-11-28"}, {"titolo": "Novo Nordisk", "stato": "Osservazione", "sem": "Giallo", "prezzo": 37.5, "carico": null, "trig_in": "Rientra tra i candidati solo se torna entro il 20% dal minimo (sotto ~36,30 €) con guidance 2027 (3 feb) che regge ai tagli di prezzo USA", "trig_out": "Chiusura sotto 30,24 € (minimo 52 sett., marzo 2026); guidance 2027 in calo marcato", "isin": "NOVO B / DK0062498333", "origine": "Tu", "agg": "2026-11-28"}, {"titolo": "Adyen", "stato": "Osservazione", "sem": "Giallo", "prezzo": 868.4, "carico": null, "trig_in": "ECCEZIONE decisa dall'utente il 13/11: ingresso su inversione tecnica confermata dai volumi. Servono insieme: (1) chiusura giornaliera sopra la media a 50 giorni (area ~920 €, da ricalcolare ogni giorno); (2) volume di quella seduta almeno 1,5 volte la media a 3 mesi, in una seduta al rialzo; (3) minimo 774,30 € non violato; (4) nessuna notizia negativa grave aperta. Prima tranche 100-150 €", "trig_out": "Chiusura sotto 774,30 € (minimo a 52 sett.): l'inversione è fallita. Crescita dei ricavi netti sotto il 20%; nuovo taglio dei margini", "isin": "ADYEN / NL0012969182 – 868,40 € letto dall'utente su Trade Republic il 13/11", "origine": "Tu", "agg": "2026-11-30"}, {"titolo": "Samsung Electronics", "stato": "Scartato", "sem": "Giallo", "prezzo": 3510.0, "carico": null, "trig_in": "Tenuta sopra ₩188.700 (chiusura 6 nov) + fine delle vendite degli investitori esteri + prezzi dei contratti memoria e guidance di fine gennaio", "trig_out": "Chiusura sotto ₩170.000 (minimo intraday 6 nov); calo dei prezzi delle memorie", "isin": "005930 KS / GDR US7960508882 (1 GDR = 25 azioni): 3.510 € letto dall'utente su Trade Republic il 12/11. Comprabile solo a frazioni. NON confondere con US7960542030 = Samsung SDI (batterie, ~79 €).", "origine": "Sentinella", "agg": "2026-11-12"}, {"titolo": "Tencent", "stato": "Scartato", "sem": "Giallo", "prezzo": 45.9, "carico": null, "trig_in": "Conti Q3 del 18 nov con margini che reggono alla spesa in AI + tenuta del minimo HK$375", "trig_out": "Chiusura sotto HK$375; nuove restrizioni USA o cinesi", "isin": "0700 HK / KYG875721634 (da verificare)", "origine": "Sentinella", "agg": "2026-11-13"}, {"titolo": "Netflix", "stato": "Scartato", "sem": "Giallo", "prezzo": 56.5, "carico": null, "trig_in": "Base sopra 61,39 $ per alcune settimane e recupero della media a 50 gg (~71 $, dato 6 nov)", "trig_out": "Chiusura sotto 61,39 $ con nuovo taglio della guidance", "isin": "NFLX / US64110L1061 (da verificare)", "origine": "Sentinella", "agg": "2026-11-13"}, {"titolo": "Adobe", "stato": "Osservazione", "sem": "Giallo", "prezzo": 214.28, "carico": null, "trig_in": "Rientra tra i candidati solo se torna entro il 20% dal minimo (sotto ~228 $) e i conti del 9 dic mostrano che l'AI non sta erodendo gli abbonamenti", "trig_out": "Chiusura sotto 190 $ (minimo 52 sett.); guidance FY27 con crescita in netto rallentamento", "isin": "ADBE / US00724F1012 (da verificare)", "origine": "Tu", "agg": "2026-11-29"}, {"titolo": "Bitcoin", "stato": "Scartato", "sem": "Giallo", "prezzo": 66100.0, "carico": null, "trig_in": "Chiusura giornaliera sopra 77.700 $ con flussi ETF tornati positivi; in alternativa prima tranche piccola solo in area 60-63.000 $", "trig_out": "Chiusura sotto il minimo 2026 (~58.500 $, fine giugno)", "isin": "BTC", "origine": "Sentinella", "agg": "2026-11-12"}, {"titolo": "Nvidia", "stato": "Osservazione", "sem": "Rosso", "prezzo": 137.35, "carico": null, "trig_in": "Nessun ingresso prima dei conti del 17 nov (dopo la chiusura USA). Poi servono: previsioni sul trimestre successivo confermate, nomina del nuovo CEO o percorso chiaro, nessuna nuova restrizione all'export, titolo che smette di fare nuovi minimi", "trig_out": "Nuove restrizioni USA all'export legate al caso; taglio delle previsioni; esito grave dell'indagine interna o dell'FBI sulla società (non solo su Huang)", "isin": "NVDA / US67066G1040 (da verificare in app)", "origine": "Tu", "agg": "2026-11-28"}, {"titolo": "Nike", "stato": "Candidato", "sem": "Giallo", "prezzo": 34.18, "carico": null, "trig_in": "Investor Day 16-17 nov con obiettivi concreti di ricavi e margini per l'anno fiscale 2028 + tenuta sopra il minimo 31,97 $ + recupero della media a 200 gg", "trig_out": "Chiusura sotto 31,97 $ (minimo di ottobre); nuovo taglio delle previsioni; Cina ancora in forte calo", "isin": "NKE / US6541061031 – 34,18 € letto dall'utente su Trade Republic il 13/11 (+8% nell'ultimo mese). Minimo in € 30,09 il 2 ott 2026 (boerse.de): il 20/11 Xetra 30,025 € (onvista) è appena sotto, nuovo minimo in euro (1 fonte).", "origine": "Sentinella", "agg": "2026-11-28"}, {"titolo": "Pernod Ricard", "stato": "Osservazione", "sem": "Giallo", "prezzo": 69.74, "carico": null, "trig_in": "Rientra tra i candidati solo se torna entro il 20% dal minimo (sotto ~69,40 €); ingresso comunque solo dopo i conti semestrali di febbraio con vendite organiche stabilizzate e dividendo confermato", "trig_out": "Chiusura sotto 57,86 € (minimo di 5 anni del 5 ott 2026); taglio del dividendo; declassamento di Moody's", "isin": "RI / FR0000120693", "origine": "Sentinella", "agg": "2026-11-28"}, {"titolo": "BFF Bank", "stato": "Osservazione", "sem": "Rosso", "prezzo": 1.242, "carico": null, "trig_in": "Nessun ingresso finché non sono noti i termini del salvataggio (prezzo dell'aumento di capitale, diluizione per gli azionisti attuali) e il via libera di Banca d'Italia", "trig_out": "Aumento di capitale fortemente diluitivo; fallimento delle trattative; smembramento o intervento delle autorità", "isin": "BFF / IT0005244402", "origine": "Tu", "agg": "2026-11-29"}, {"titolo": "Comcast", "stato": "Osservazione", "sem": "Giallo", "prezzo": 22.785, "carico": null, "trig_in": "Ritorno entro il 20% dal minimo (sotto ~24,6 $) oppure due trimestri di perdite di abbonati in calo; conti del quarto trimestre a fine gennaio 2027", "trig_out": "Chiusura sotto 20,48 $ (minimo a 52 sett.); taglio del dividendo; flusso di cassa in netto calo", "isin": "CMCSA / US20030N1019 – 22,785 € letto dall'utente su Trade Republic il 13/11", "origine": "Tu", "agg": "2026-11-29"}, {"titolo": "Lululemon", "stato": "Candidato", "sem": "Giallo", "prezzo": 98.58, "carico": null, "trig_in": "Conti Q3 (martedì 8 dic, dopo la chiusura USA) con ricavi non peggiori della guida (-10/-11%) e guida annuale confermata + tenuta del minimo 90,38 $ + chiusura settimanale sopra 112,5 $", "trig_out": "Chiusura sotto 90,38 $ (minimo dell'8 ott); nuovo taglio della guida; margini in calo al netto dei rimborsi dazi", "isin": "LULU / US5500211090 (verificato su Tradegate: Lululemon Athletica Inc., WKN A0MXBY). Minimo in € 80,90 il 7 ott 2026 (finanzen.net): prezzo a +21,4% dal minimo (26/11).", "origine": "Sentinella", "agg": "2026-11-29"}, {"titolo": "BMW", "stato": "Candidato", "sem": "Giallo", "prezzo": 58.62, "carico": null, "trig_in": "Tenuta del minimo 51,98 € + chiusura settimanale sopra la media a 200 gg (~68 €, da ricalcolare) + conti annuali (marzo 2027) con margine auto 2027 in risalita e dividendo confermato", "trig_out": "Chiusura sotto 51,98 € (minimo dell'8 ott); terzo taglio della guida; taglio forte del dividendo; Cina ancora in calo a due cifre nel 2027", "isin": "BMW / DE0005190003 (azione ordinaria; verificato su Tradegate: Bayerische Motoren Werke AG, WKN 519000)", "origine": "Sentinella", "agg": "2026-11-28"}, {"titolo": "Mercedes-Benz Group", "stato": "Candidato", "sem": "Rosso", "prezzo": 38.95, "carico": null, "trig_in": "Tenuta del minimo 38,89 € + recupero della media a 50 gg (~42 €) e poi di quella a 200 gg (~48 €, da ricalcolare) + nuova guida e piano Cina di febbraio 2027 con margine auto in risalita e dividendo sostenibile", "trig_out": "Chiusura sotto 38,89 € (minimo dell'8 ott); nuovo taglio della guida; taglio forte del dividendo; chiusura di stabilimenti con oneri pesanti", "isin": "MBG / DE0007100000 (verificato su Tradegate: Mercedes-Benz Group AG, WKN 710000)", "origine": "Sentinella", "agg": "2026-11-28"}, {"titolo": "Volkswagen (privilegiate)", "stato": "Osservazione", "sem": "Rosso", "prezzo": 68.84, "carico": null, "trig_in": "Rientra tra i candidati solo con ritorno all'utile netto (conti annuali, marzo 2027) + tenuta del minimo 65,92 € + chiusura sopra 72,72 €", "trig_out": "Chiusura sotto 65,92 € (minimo del 15 ott); nuove svalutazioni; dividendo azzerato; scioperi prolungati", "isin": "VOW3 / DE0007664039 (azione privilegiata; verificato su Tradegate: Volkswagen AG VZ, WKN 766403). NON confondere con l'ordinaria DE0007664005.", "origine": "Sentinella", "agg": "2026-11-28"}, {"titolo": "Fidelity National Information Services (FIS)", "stato": "Osservazione", "sem": "Rosso", "prezzo": 25.75, "carico": null, "trig_in": "Rientra tra i candidati se: nessun nuovo minimo per almeno 4 settimane (27,93 $ non violato) + nomina del nuovo direttore finanziario + guida 2027 confermata ai conti di febbraio", "trig_out": "Chiusura sotto 27,93 $ (minimo del 9 e 11 nov); taglio del dividendo; nuovo taglio della guida; debito in aumento", "isin": "FIS / US31620M1062 (verificato su Tradegate: Fidelity National Information Services Inc., WKN A0H1FP)", "origine": "Sentinella", "agg": "2026-11-29"}, {"titolo": "Zoetis", "stato": "Candidato", "sem": "Giallo", "prezzo": 75.25, "carico": null, "trig_in": "Tenuta del minimo 68,77 $ + chiusura sopra 85,6 $ (massimo di chiusura di novembre) e poi sopra la media a 200 gg (~90 $) + conti annuali (feb 2027) con ricavi Companion Animal USA che smettono di calare", "trig_out": "Chiusura sotto 68,77 $ (minimo a 5 anni); nuovo taglio della guida; calo a due cifre del Companion Animal USA", "isin": "ZTS / US98978V1035 (Zoetis Inc. Class A; ISIN confermato da onvista e finanzen.net, quotato a Stoccarda, Francoforte, Xetra)", "origine": "Sentinella", "agg": "2026-11-28"}, {"titolo": "Kering", "stato": "Osservazione", "sem": "Giallo", "prezzo": 178.9, "carico": null, "trig_in": "Rientra tra i candidati quando: utile netto contabile di nuovo positivo (conti annuali di febbraio 2027) + stop dei nuovi minimi per alcune settimane + tenuta sopra 149,78 € (minimo a 5 anni) + Gucci che smette di calare", "trig_out": "Chiusura sotto 149,78 € (minimo del 9 apr 2025); nuovo calo a due cifre di Gucci; debito netto di nuovo in salita", "isin": "KER / FR0000121485 (Kering SA; ISIN confermato da onvista e finanzen.net, quotato su Xetra, Stoccarda, Francoforte)", "origine": "Sentinella", "agg": "2026-11-29"}, {"titolo": "Intuit", "stato": "Candidato", "sem": "Giallo", "prezzo": 248.19, "carico": null, "trig_in": "Tenuta del minimo 252,84 $ (doppio minimo) + chiusura sopra la media a 50 gg (~313 $) con volumi in aumento + conti Q2 FY27 (fine febbraio 2027) con ricavi nella guida e chiusura della vendita di Mailchimp con avvio dei riacquisti", "trig_out": "Chiusura sotto 252,84 $ (minimo a 5 anni); nuovo taglio della guida FY27; segnali che l'AI erode TurboTax o QuickBooks", "isin": "INTU / US4612021034 (Intuit Inc., WKN 886053; ISIN confermato da onvista, finanzen.net e boerse.de; quotato su Xetra, Tradegate, Stoccarda)", "origine": "Sentinella", "agg": "2026-11-29"}];
+const SNAP_DATE = "30/11/2026";
+let WL = SNAP, live = false, liveAt = null, filtro = "attivi";
+const ids = ["nome","P","M","Y","F","T","TA","S50","V","R","RS","MK","D","NG","SL","C","RP","NS"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = id => { const v = String($(id).value).trim().replace(/\./g, m => m).replace(",", "."); if (v === "") return null; const n = Number(v); return Number.isFinite(n) ? n : null; };
+const eur = (n, d = 2) => n == null ? "—" : n.toLocaleString("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = n => n == null ? "—" : (n >= 0 ? "+" : "") + (n * 100).toLocaleString("it-IT", { maximumFractionDigits: 1 }) + "%";
+const DEF = { C: "500", RP: "5", NS: "0" };
+const ADYEN = { nome: "Adyen", P: "868,40", M: "634,40", Y: "1336", F: "4", T: "1310", TA: "1343", S50: "874,15", V: "0,6", R: "52", RS: "si", MK: "si", D: "75", NG: "no", SL: "774,30", C: "500", RP: "5", NS: "0", ecc: true };
+
+function load(obj) { ids.forEach(k => $(k).value = obj[k] ?? DEF[k] ?? ""); $("ecc").checked = !!obj.ecc; calc(); }
+function state() { const o = {}; ids.forEach(k => o[k] = $(k).value); o.ecc = $("ecc").checked; return o; }
+function save() { try { localStorage.setItem("su-form", JSON.stringify(state())); } catch (e) {} }
+
+function calc() {
+  const P = num("P"), M = num("M"), Y = num("Y"), F = num("F"), T = num("T"), TA = num("TA"), S50 = num("S50"),
+        V = num("V"), R = num("R"), D = num("D"), SL = num("SL"), C = num("C"), RP = num("RP"), NS = num("NS");
+  const RS = $("RS").value, MK = $("MK").value, NG = $("NG").value, ecc = $("ecc").checked;
+  const c = [];
+  const add = (st, txt, det, org, hard, timing) => c.push({ st, txt, det, org, hard, timing });
+  const has = (...a) => a.every(x => x != null);
+  if (ecc) add("warn", "Minimi: eccezione dichiarata", "regola dei minimi saltata per scelta", "SEN");
+  else {
+    add(has(P, M) ? (P <= 1.2 * M ? "ok" : "no") : "na", "Entro il 20% dal minimo a 5 anni", has(P, M) ? pct(P / M - 1) + " dal minimo" : "manca il minimo", "SEN", true);
+    add(has(P, Y) ? (P < Y ? "ok" : "no") : "na", "Più basso di 12 mesi fa", has(P, Y) ? pct(P / Y - 1) + " in un anno" : "manca il prezzo di 12 mesi fa", "SEN", true);
+  }
+  add(F == null ? "na" : F >= 4 ? "ok" : "no", "Fondamentale almeno 4/5", F == null ? "manca il voto" : "voto " + F, "SEN", true);
+  const up = has(P, T) ? T / P - 1 : null;
+  add(up == null ? "na" : up >= 0.5 ? "ok" : "no", "Obiettivo almeno +50%", up == null ? "manca l'obiettivo" : pct(up), "SEN", true);
+  if (has(T, TA)) add(T <= TA ? "ok" : "warn", T <= TA ? "Obiettivo entro il target degli analisti" : "Obiettivo ambizioso", "analisti " + eur(TA), "SV");
+  add(has(P, S50, V) ? (P > S50 && V >= 1.5 ? "ok" : "no") : "na", "Uscita dalla base con volumi", has(P, S50, V) ? (P > S50 ? "sopra la media 50 gg" : "sotto la media 50 gg") + " · volume " + eur(V, 1) + "×" : "mancano media o volume", "SV", false, true);
+  add(R == null ? "na" : R < 70 ? "ok" : "no", "RSI sotto 70", R == null ? "manca l'RSI" : "RSI " + R, "SV", false, true);
+  add(RS === "" ? "na" : RS === "si" ? "ok" : "no", "Meglio del suo indice", RS === "" ? "da verificare" : "", "SV", false, true);
+  add(MK === "" ? "na" : MK === "si" ? "ok" : "warn", MK === "no" ? "Mercato debole: importo dimezzato" : "Mercato in salita", MK === "" ? "da verificare" : "", "SV");
+  add(D == null ? "na" : D > 21 ? "ok" : "no", "Nessuna trimestrale entro 3 settimane", D == null ? "data dei conti mancante" : D + " giorni", "SV", false, true);
+  add(NG === "" ? "na" : NG === "no" ? "ok" : "no", "Nessuna notizia grave aperta", NG === "" ? "da verificare" : "", "SEN", true);
+  const dist = has(P, SL) && SL < P ? (P - SL) / P : null;
+  add(has(P, SL) ? (dist != null && dist <= 0.15 ? "ok" : "no") : "na", "Stop entro il 15%", has(P, SL) ? (dist == null ? "stop sopra il prezzo" : pct(-dist)) : "manca lo stop", "NUOVA", true);
+  const rr = dist != null && up != null ? up / dist : null;
+  add(rr == null ? "na" : rr >= 3 ? "ok" : rr >= 2.3 ? "warn" : "no", "Rischio/rendimento almeno 3", rr == null ? "" : eur(rr, 1) + " a 1", "SV", rr != null && rr < 2.3);
+  let imp = null;
+  if (dist != null && has(C, RP)) {
+    imp = Math.min(250, (RP / 100) * C / dist, C);
+    if (MK === "no") imp = imp / 2;
+  }
+  add(imp == null ? "na" : imp >= 100 ? "ok" : "no", "Importo tra 100 e 250 €", imp == null ? "" : eur(imp, 0) + " €", "SEN", true);
+  add(NS == null ? "na" : NS < 2 ? "ok" : "no", "Al massimo 2 per settore", NS == null ? "" : NS + " già in portafoglio", "SV", true);
+
+  let v = ["Dati mancanti", "Compila i campi grigi", "var(--na)"];
+  if (c.some(x => x.hard && x.st === "no")) v = ["Rosso", "Non rientra nelle regole", "var(--stop)"];
+  else if (c.some(x => x.timing && x.st === "no") || c.some(x => x.st === "warn" && x.txt.startsWith("Rischio"))) v = ["Giallo", "Titolo valido, momento non ancora", "var(--wait)"];
+  else if (!c.some(x => x.st === "na")) v = ["Verde", "Tutte le regole rispettate", "var(--go)"];
+  $("vt").textContent = v[0]; $("vs").textContent = v[1];
+  $("lamp").style.background = v[2]; $("lamp").style.boxShadow = "0 0 0 6px color-mix(in srgb," + v[2] + " 25%,transparent)";
+  $("n-imp").textContent = imp == null ? "—" : eur(imp, 0) + " €";
+  $("n-rr").textContent = rr == null ? "—" : eur(rr, 1) + " a 1";
+  $("n-loss").textContent = imp == null ? "—" : "−" + eur(imp * dist + 2, 0) + " €";
+  $("n-gain").textContent = imp == null || up == null ? "—" : "+" + eur(imp * up - 2, 0) + " €";
+  const mark = { ok: "✓", no: "✕", warn: "!", na: "?" };
+  $("checks").innerHTML = c.map(x => `<li class="${x.st}"><i>${mark[x.st]}</i><span>${esc(x.txt)}${x.det ? `<small>${esc(x.det)}</small>` : ""}</span><em>${esc(x.org)}</em></li>`).join("");
+  draw();
+  save();
+}
+
+const svg = $("ladder");
+function draw() {
+  const W = svg.clientWidth, H = svg.clientHeight;
+  if (!W) return;
+  const P = num("P"), SL = num("SL"), T = num("T"), TA = num("TA"), M = num("M");
+  const pts = [["Stop", SL, "var(--stop)", 0], ["Prezzo", P, "var(--ink)", 0], ["Obiettivo", T, "var(--go)", 0],
+               ["Analisti", TA, "var(--sky)", 1], ["Min. 5 anni", M, "var(--mute)", 1]].filter(p => p[1] != null);
+  if (!P || pts.length < 2) { svg.innerHTML = `<text x="0" y="${H / 2}" fill="var(--mute)">Inserisci prezzo, stop e obiettivo per vedere la scala</text>`; return; }
+  const lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1]));
+  const pad = 12, x = v => pad + (v - lo) / ((hi - lo) || 1) * (W - 2 * pad), y = H / 2;
+  let s = `<line x1="${pad}" x2="${W - pad}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="2"/>`;
+  if (SL != null && SL < P) s += `<rect x="${x(SL)}" y="${y - 9}" width="${x(P) - x(SL)}" height="18" fill="var(--stop)" opacity=".85" rx="3"/>`;
+  if (T != null && T > P) s += `<rect x="${x(P)}" y="${y - 9}" width="${x(T) - x(P)}" height="18" fill="var(--go)" opacity=".85" rx="3"/>`;
+  const placed = [[], []];
+  pts.sort((a, b) => a[1] - b[1]).forEach(([n, v, col, side]) => {
+    const px = x(v), short = W < 520;
+    const label = `${short && n === "Min. 5 anni" ? "Min. 5a" : n} ${eur(v, v < 10 ? 2 : 0)}`;
+    const w = label.length * 7;
+    let lvl = 0; while (placed[side].some(q => q.lvl === lvl && Math.abs(q.x - px) < (q.w + w) / 2 + 6)) lvl++;
+    placed[side].push({ x: px, w, lvl });
+    const ty = side === 0 ? y - 22 - lvl * 18 : y + 34 + lvl * 18;
+    const anchor = px < w / 2 ? "start" : px > W - w / 2 ? "end" : "middle";
+    s += `<line x1="${px}" x2="${px}" y1="${y - 12}" y2="${y + 12}" stroke="${col}" stroke-width="2"/>`;
+    s += `<text x="${px}" y="${ty}" text-anchor="${anchor}">${esc(label)}</text>`;
+  });
+  svg.innerHTML = s;
+}
+const ro = new ResizeObserver(draw); ro.observe(svg);
+
+function renderPick() {
+  $("pick").innerHTML = `<option value="">Carica un titolo dalla watchlist…</option>` +
+    WL.filter(r => r.stato !== "Scartato").map((r, i) => `<option value="${esc(r.titolo)}">${esc(r.titolo)}</option>`).join("");
+}
+function semCol(s) { return s === "Verde" ? "var(--go)" : s === "Rosso" ? "var(--stop)" : s === "Giallo" ? "var(--wait)" : "var(--na)"; }
+function renderWL() {
+  const rows = WL.filter(r => filtro === "tutti" || r.stato !== "Scartato")
+    .sort((a, b) => ({ Verde: 0, Giallo: 1, Rosso: 2 }[a.sem] ?? 3) - ({ Verde: 0, Giallo: 1, Rosso: 2 }[b.sem] ?? 3));
+  $("wl").innerHTML = rows.map(r => `<article class="card">
+    <h3><span class="dot" style="background:${semCol(r.sem)}"></span>${esc(r.titolo)}</h3>
+    <div class="p">${r.prezzo == null ? "—" : eur(Number(r.prezzo), Number(r.prezzo) < 10 ? 3 : 2) + " €"}</div>
+    <small>${esc(r.stato)} · ${esc(r.sem)} · ${r.origine === "Tu" ? "scelto da te" : "Sentinella"}${r.agg ? " · agg. " + esc(r.agg) : ""}</small>
+    ${r.carico ? `<small>Carico ${esc(eur(Number(r.carico)))} € · ${esc(pct(Number(r.prezzo) / Number(r.carico) - 1))}</small>` : ""}
+    <details><summary>Condizioni</summary><p><b>Ingresso:</b> ${esc(r.trig_in)}</p><p><b>Tesi rotta:</b> ${esc(r.trig_out)}</p><p>${esc(r.isin)}</p></details>
+    <button type="button" class="ghost" data-load="${esc(r.titolo)}">Controlla ordine</button>
+  </article>`).join("") || `<p class="note">Nessun titolo.</p>`;
+  document.querySelectorAll(".filters button").forEach(b => b.style.background = b.dataset.f === filtro ? "var(--panel)" : "");
+  $("wlsrc").textContent = live ? "Dati dal vivo dal foglio Sentinella" + (liveAt ? ", letti il " + new Date(liveAt).toLocaleString("it-IT") : "") + "."
+    : "Copia del foglio Sentinella del " + SNAP_DATE + ". Per aggiornarla, sostituisci i dati SNAP nel codice.";
+  $("stamp").textContent = live ? "Watchlist dal vivo dal foglio Sentinella." : "Watchlist: copia del " + SNAP_DATE + ".";
+}
+function loadTitle(name) {
+  const r = WL.find(x => x.titolo === name); if (!r) return;
+  const keep = { C: $("C").value || "500", RP: $("RP").value || "5", NS: $("NS").value || "0" };
+  load({ ...keep, nome: r.titolo, P: r.prezzo == null ? "" : String(r.prezzo).replace(".", ","), ecc: r.origine === "Tu" && /ECCEZIONE/i.test(r.trig_in || "") });
+  $("exnote").textContent = "Caricati nome e prezzo dal foglio. Completa gli altri campi con i dati verificati.";
+  location.hash = "calcolatore";
+}
+
+function route() {
+  const v = ["calcolatore", "watchlist", "regole"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "calcolatore";
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.v === v));
+  if (v === "calcolatore") draw();
+}
+window.addEventListener("hashchange", route);
+$("f").addEventListener("input", calc);
+$("f").addEventListener("submit", e => e.preventDefault());
+$("ex").addEventListener("click", () => { load(ADYEN); $("exnote").textContent = "I valori dell'esempio sono quelli di Adyen al 30/11 dal foglio; RSI e forza relativa sono da verificare."; });
+$("clear").addEventListener("click", () => { load({}); $("exnote").textContent = ""; });
+$("pick").addEventListener("change", e => { if (e.target.value) loadTitle(e.target.value); e.target.value = ""; });
+$("wl").addEventListener("click", e => { const b = e.target.closest("[data-load]"); if (b) loadTitle(b.dataset.load); });
+document.querySelectorAll(".filters button").forEach(b => b.addEventListener("click", () => { filtro = b.dataset.f; renderWL(); }));
+
+let saved = null; try { saved = JSON.parse(localStorage.getItem("su-form") || "null"); } catch (e) {}
+load(saved || ADYEN);
+renderPick(); renderWL(); route();
+
+
+}
+</script>
+</body>
+</html>
